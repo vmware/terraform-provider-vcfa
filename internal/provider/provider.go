@@ -19,6 +19,7 @@ import (
 	"github.com/vmware/terraform-provider-vcfa/internal/provider/orgexternaluser"
 	"github.com/vmware/terraform-provider-vcfa/internal/provider/project"
 	"github.com/vmware/terraform-provider-vcfa/internal/provider/supervisornamespaceclass"
+	"github.com/vmware/terraform-provider-vcfa/internal/provider/transitgateway"
 	"github.com/vmware/terraform-provider-vcfa/internal/provider/vkscluster"
 	"github.com/vmware/terraform-provider-vcfa/internal/provider/vksclusterclass"
 	"github.com/vmware/terraform-provider-vcfa/internal/provider/vksclusterkubeconfig"
@@ -150,6 +151,7 @@ func (p *VcfaFrameworkProvider) Resources(_ context.Context) []func() resource.R
 		orgexternaluser.NewVcfaOrgExternalUserResource,                   // 1.3
 		project.NewVcfaProjectResource,                                   // 1.3
 		supervisornamespaceclass.NewVcfaSupervisorNamespaceClassResource, // 1.3
+		transitgateway.NewVcfaTransitGatewayResource,                     // 1.3
 	}
 }
 
@@ -164,5 +166,6 @@ func (p *VcfaFrameworkProvider) DataSources(_ context.Context) []func() datasour
 		orgexternaluser.NewVcfaOrgExternalUserDataSource,                   // 1.3
 		project.NewVcfaProjectDataSource,                                   // 1.3
 		supervisornamespaceclass.NewVcfaSupervisorNamespaceClassDataSource, // 1.3
+		transitgateway.NewVcfaTransitGatewayDataSource,                     // 1.3
 	}
 }

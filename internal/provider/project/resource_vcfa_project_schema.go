@@ -55,7 +55,7 @@ func (r *vcfaProjectResource) Schema(_ context.Context, _ resource.SchemaRequest
 				},
 				Validators: []validator.String{
 					stringvalidator.LengthBetween(1, 63),
-					stringvalidator.RegexMatches(kubernetes.ReDNSLabel, "must consist of lowercase alphanumeric characters or '-', and must start and end with an alphanumeric character"),
+					stringvalidator.RegexMatches(kubernetes.ReDNSLabel, kubernetes.ReDNSLabelMessage),
 				},
 			},
 

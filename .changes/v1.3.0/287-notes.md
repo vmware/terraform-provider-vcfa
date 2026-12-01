@@ -1,0 +1,4 @@
+- Bump k8s.io/api to v0.37.3 [GH-287]
+- Bump k8s.io/apiextensions-apiserver to v0.37.3 [GH-287]
+- Bump k8s.io/apimachinery to v0.37.3 [GH-287]
+- Bump k8s.io/client-go to v0.37.3 [GH-287]

@@ -159,23 +159,23 @@ func (r *vcfaVksClusterResource) Schema(ctx context.Context, _ resource.SchemaRe
 					// the backend rejects rebases to incompatible classes.
 					"name": schema.StringAttribute{
 						Required:    true,
-						Description: "Name of the ClusterClass (1–253 characters; DNS subdomain format)",
+						Description: "Name of the ClusterClass",
 						Validators: []validator.String{
 							stringvalidator.LengthBetween(1, 253),
-							stringvalidator.RegexMatches(kubernetes.ReDNSSubdomain, "must be a valid DNS subdomain"),
+							stringvalidator.RegexMatches(kubernetes.ReDNSSubdomain, kubernetes.ReDNSSubdomainMessage),
 						},
 					},
 					"namespace": schema.StringAttribute{
 						Optional:    true,
 						Computed:    true,
-						Description: "Namespace of the ClusterClass (1–63 characters; DNS label format)",
+						Description: "Namespace of the ClusterClass",
 						PlanModifiers: []planmodifier.String{
 							stringplanmodifier.UseStateForUnknown(),
 							stringplanmodifier.RequiresReplace(),
 						},
 						Validators: []validator.String{
 							stringvalidator.LengthBetween(1, 63),
-							stringvalidator.RegexMatches(kubernetes.ReDNSLabel, "must be a valid DNS label"),
+							stringvalidator.RegexMatches(kubernetes.ReDNSLabel, kubernetes.ReDNSLabelMessage),
 						},
 					},
 				},
@@ -512,10 +512,10 @@ func (r *vcfaVksClusterResource) Schema(ctx context.Context, _ resource.SchemaRe
 						},
 						"name": schema.StringAttribute{
 							Required:    true,
-							Description: "Unique identifier for this MachineDeployment within the cluster topology (1–63 characters; DNS subdomain format)",
+							Description: "Unique identifier for this MachineDeployment within the cluster topology",
 							Validators: []validator.String{
 								stringvalidator.LengthBetween(1, 63),
-								stringvalidator.RegexMatches(kubernetes.ReDNSSubdomain, "must be a valid DNS subdomain"),
+								stringvalidator.RegexMatches(kubernetes.ReDNSLabel, kubernetes.ReDNSLabelMessage),
 							},
 						},
 						"failure_domain": schema.StringAttribute{

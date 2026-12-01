@@ -8,145 +8,39 @@ package vcfa
 
 import (
 	"fmt"
-	"strings"
 	"testing"
 
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	"github.com/vmware/go-vcloud-director/v3/govcd"
+
+	"github.com/vmware/terraform-provider-vcfa/internal/testutils"
 )
 
 // getVCenterHcl gets a vCenter data source as first returned parameter and its HCL reference as second one,
 // only if a vCenter is already configured in VCFA. Otherwise, it returns a vCenter resource HCL as first returned parameter
 // and its HCL reference as second one, only if "createVCenter=true" in the testing configuration
 func getVCenterHcl(t *testing.T, nsxManagerHclRef string) (string, string) {
-	tmClient := createTemporaryVCFAConnection(false)
-	vc, err := tmClient.GetVCenterByUrl(testConfig.Tm.VcenterUrl)
-	if err == nil {
-		printfVerbose("# Re-using existing vCenter Server %s\n", testConfig.Tm.VcenterUrl)
-		return `
-data "vcfa_vcenter" "vc" {
-  name = "` + vc.VSphereVCenter.Name + `"
-}
-`, "data.vcfa_vcenter.vc"
-	}
-	if !govcd.ContainsNotFound(err) {
-		t.Fatal(err)
-		return "", ""
-	}
-	if !testConfig.Tm.CreateVcenter {
-		t.Skip("vCenter is not configured and configuration is not allowed in config file")
-		return "", ""
-	}
-	return `
-resource "vcfa_vcenter" "vc" {
-  name                       = "` + t.Name() + `"
-  url                        = "` + testConfig.Tm.VcenterUrl + `"
-  auto_trust_certificate     = true
-  refresh_vcenter_on_create  = true
-  refresh_policies_on_create = true
-  username                   = "` + testConfig.Tm.VcenterUsername + `"
-  password                   = "` + testConfig.Tm.VcenterPassword + `"
-  is_enabled                 = true
-  nsx_manager_id             = ` + nsxManagerHclRef + `.id
-}
-`, "vcfa_vcenter.vc"
+	return testutils.VCenterHcl(t, createTemporaryVCFAConnection(false).VCDClient, nsxManagerHclRef)
 }
 
 // getNsxManagerHcl gets a NSX Manager data source as first returned parameter and its HCL reference as second one,
 // only if a NSX Manager is already configured in VCFA. Otherwise, it returns a NSX Manager resource HCL as first returned parameter
 // and its HCL reference as second one, only if "createNsxManager=true" in the testing configuration
 func getNsxManagerHcl(t *testing.T) (string, string) {
-	tmClient := createTemporaryVCFAConnection(false)
-	nsxtManager, err := tmClient.GetNsxtManagerOpenApiByUrl(testConfig.Tm.NsxManagerUrl)
-	if err == nil {
-		printfVerbose("# Re-using existing NSX Manager %s\n", testConfig.Tm.NsxManagerUrl)
-		return `
-data "vcfa_nsx_manager" "nsx_manager" {
-  name = "` + nsxtManager.NsxtManagerOpenApi.Name + `"
-}
-`, "data.vcfa_nsx_manager.nsx_manager"
-	}
-	if !govcd.ContainsNotFound(err) {
-		t.Fatal(err)
-		return "", ""
-	}
-	if !testConfig.Tm.CreateNsxManager {
-		t.Skip("NSX Manager is not configured and configuration is not allowed in config file")
-		return "", ""
-	}
-	return `
-resource "vcfa_nsx_manager" "nsx_manager" {
-  name                   = "` + t.Name() + `"
-  description            = "` + t.Name() + `"
-  username               = "` + testConfig.Tm.NsxManagerUsername + `"
-  password               = "` + testConfig.Tm.NsxManagerPassword + `"
-  url                    = "` + testConfig.Tm.NsxManagerUrl + `"
-  auto_trust_certificate = true
-}
-
-`, "vcfa_nsx_manager.nsx_manager"
+	return testutils.NsxManagerHcl(t, createTemporaryVCFAConnection(false).VCDClient)
 }
 
 // getRegionHcl gets a Region data source as first returned parameter and its HCL reference as second one,
 // only if a Region is already configured in VCFA. Otherwise, it returns a Region resource HCL as first returned parameter
 // and its HCL reference as second one, only if "createRegion=true" in the testing configuration
 func getRegionHcl(t *testing.T, vCenterHclRef, nsxManagerHclRef string) (string, string) {
-	if testConfig.Tm.Region == "" {
-		t.Fatalf("the property tm.region is required but it is not present in testing JSON")
-	}
-	tmClient := createTemporaryVCFAConnection(false)
-	region, err := tmClient.GetRegionByName(testConfig.Tm.Region)
-	if err == nil {
-		return `
-data "vcfa_region" "region" {
-  name = "` + region.Region.Name + `"
-}
-`, "data.vcfa_region.region"
-	}
-	if !govcd.ContainsNotFound(err) {
-		t.Fatal(err)
-		return "", ""
-	}
-	if !testConfig.Tm.CreateRegion {
-		t.Skip("Region is not configured and configuration is not allowed in config file")
-		return "", ""
-	}
-	return `
-data "vcfa_supervisor" "supervisor" {
-  name       = "` + testConfig.Tm.VcenterSupervisor + `"
-  vcenter_id = ` + vCenterHclRef + `.id
-  depends_on = [` + vCenterHclRef + `]
-}
-
-resource "vcfa_region" "region" {
-  name                 = "` + testConfig.Tm.Region + `"
-  description          = "` + testConfig.Tm.Region + `"
-  nsx_manager_id       = ` + nsxManagerHclRef + `.id
-  supervisor_ids       = [data.vcfa_supervisor.supervisor.id]
-  storage_policy_names = ["` + testConfig.Tm.VcenterStorageProfile + `"]
-}
-`, "vcfa_region.region"
+	return testutils.RegionHcl(t, createTemporaryVCFAConnection(false).VCDClient, vCenterHclRef, nsxManagerHclRef)
 }
 
 // getRegionVmClassesHcl gets HCL code to fetch Region VM Classes given by the testing config
 func getRegionVmClassesHcl(t *testing.T, regionRef string) (string, []string) {
-	if len(testConfig.Tm.RegionVmClasses) == 0 {
-		t.Fatalf("at least one Region VM Class is needed in the slice tm.regionVmClasses")
-	}
-	hcl := ``
-	refs := make([]string, len(testConfig.Tm.RegionVmClasses))
-	for i, class := range testConfig.Tm.RegionVmClasses {
-		refs[i] = fmt.Sprintf("data.vcfa_region_vm_class.region_vm_class%d", i)
-		hcl += fmt.Sprintf(`
-data "vcfa_region_vm_class" "region_vm_class%d" {
-  region_id = %s.id
-  name      = "%s"
-}
-`, i, regionRef, class)
-	}
-
-	return hcl, refs
+	return testutils.RegionVmClassesHcl(t, regionRef)
 }
 
 // getContentLibraryHcl gets a Content Library data source as first returned parameter and its HCL reference as second one,
@@ -201,75 +95,15 @@ resource "vcfa_content_library" "content_library" {
 }
 
 func getIpSpaceHcl(t *testing.T, regionHclRef, nameSuffix, octet3 string) (string, string) {
-	k8sCompliantName := strings.ReplaceAll(strings.ToLower(t.Name()), "_", "-")
-
-	return `
-resource "vcfa_ip_space" "test-` + nameSuffix + `" {
-  name                          = "` + k8sCompliantName + nameSuffix + `"
-  description                   = "Made using Terraform"
-  region_id                     = ` + regionHclRef + `.id
-  default_quota_max_subnet_size = 24
-  default_quota_max_cidr_count  = 1
-  default_quota_max_ip_count    = 1
-  cidr_blocks {
-    cidr = "32.0.` + octet3 + `.0/24"
-  }
-}
-	`, `vcfa_ip_space.test-` + nameSuffix
+	return testutils.IpSpaceHcl(t, regionHclRef, nameSuffix, octet3)
 }
 
 func getProviderGatewayHcl(t *testing.T, regionHclRef, ipSpaceHclRef string) (string, string) {
-	if testConfig.Tm.ProviderGateway == "" {
-		t.Fatalf("the property tm.providerGateway is required but it is not present in testing JSON")
-	}
-
-	tmClient := createTemporaryVCFAConnection(false)
-	pg, err := tmClient.GetTmProviderGatewayByName(testConfig.Tm.ProviderGateway)
-	if err == nil {
-		return `
-data "vcfa_provider_gateway" "test" {
-  name      = "` + pg.TmProviderGateway.Name + `"
-  region_id = ` + regionHclRef + `.id
-}
-`, "data.vcfa_provider_gateway.test"
-	}
-	if !govcd.ContainsNotFound(err) {
-		t.Fatal(err)
-		return "", ""
-	}
-	return `
-data "vcfa_tier0_gateway" "test" {
-  region_id = ` + regionHclRef + `.id
-  name      = "` + testConfig.Tm.NsxTier0Gateway + `"
-}
-
-resource "vcfa_provider_gateway" "test" {
-  name                    = "` + testConfig.Tm.ProviderGateway + `"
-  description             = "getProviderGatewayHcl"
-  region_id               = ` + regionHclRef + `.id
-  tier0_gateway_id        = data.vcfa_tier0_gateway.test.id
-  ip_space_ids            = [` + ipSpaceHclRef + `.id]
-  inbound_remote_networks = ["43.12.0.0/30"]
-}
-`, "vcfa_provider_gateway.test"
+	return testutils.ProviderGatewayHcl(t, createTemporaryVCFAConnection(false).VCDClient, regionHclRef, ipSpaceHclRef)
 }
 
 func getEdgeClusterHcl(t *testing.T, nsxManagerHclRef string, regionHclRef string) (string, string) {
-	if testConfig.Tm.NsxEdgeCluster == "" {
-		t.Fatalf("the property tm.edgeCluster is required but it is not present in testing JSON")
-	}
-
-	edgeClusterName := "\"" + testConfig.Tm.NsxEdgeCluster + "\""
-	if testConfig.Tm.NsxEdgeClusterSuffixRequired {
-		edgeClusterName = "format(\"%s-%s\", \"" + testConfig.Tm.NsxEdgeCluster + "\", element(split(\"-\", " + nsxManagerHclRef + ".id), 4))"
-	}
-
-	return `
-data "vcfa_edge_cluster" "test" {
-  name      = ` + edgeClusterName + `
-  region_id = ` + regionHclRef + `.id
-}
-	`, "data.vcfa_edge_cluster.test"
+	return testutils.EdgeClusterHcl(t, nsxManagerHclRef, regionHclRef)
 }
 
 // getVnaClusterHcl returns the HCL that creates a Virtual Network Appliance Cluster in NSX with the NSX-T Terraform

@@ -161,12 +161,12 @@ func (k *Client) ReadClusterScopedResource(ctx context.Context, name string, gvr
 
 // ListClusterScopedResources lists the resources matching labelSelector into outType, which
 // must point to a List type.
-func (k *Client) ListClusterScopedResources(ctx context.Context, gvr schema.GroupVersionResource, labelSelector string, outType any) error {
-	util.Logger.Printf("[K8S] Listing resources %s with selector %q into target type %s", gvr.String(), labelSelector, reflect.TypeOf(outType))
+func (k *Client) ListClusterScopedResources(ctx context.Context, gvr schema.GroupVersionResource, labelSelector string, fieldSelector string, outType any) error {
+	util.Logger.Printf("[K8S] Listing resources %s with label selector %q and field selector %q into target type %s", gvr.String(), labelSelector, fieldSelector, reflect.TypeOf(outType))
 
 	result, err := k.dynamicClient.Resource(gvr).List(
 		ctx,
-		metav1.ListOptions{LabelSelector: labelSelector},
+		metav1.ListOptions{LabelSelector: labelSelector, FieldSelector: fieldSelector},
 	)
 	if err != nil {
 		return fmt.Errorf("error listing resources %s: %w", gvr.String(), err)

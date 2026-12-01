@@ -33,7 +33,7 @@ resource "vcfa_project" "team_a" {
 
 The following arguments are supported:
 
-- `name` - (Required) Name of the Project. It must be a lowercase DNS label: at most 63 characters, consisting of lowercase alphanumeric characters or `-`, and starting and ending with an alphanumeric character. Changing it forces a new resource to be created.
+- `name` - (Required) Name of the Project. It must be at most 63 characters, consisting of lowercase alphanumeric characters or `-`, and starting and ending with an alphanumeric character. Changing it forces a new resource to be created.
 - `description` - (Optional) Description of the Project, of at most 2000 characters.
 - `members` - (Optional) Users and groups that have access to the Project, and their role. See [Members](#members).
 
