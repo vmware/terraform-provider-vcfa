@@ -35,7 +35,12 @@ func getNsxManagerHcl(t *testing.T) (string, string) {
 // only if a Region is already configured in VCFA. Otherwise, it returns a Region resource HCL as first returned parameter
 // and its HCL reference as second one, only if "createRegion=true" in the testing configuration
 func getRegionHcl(t *testing.T, vCenterHclRef, nsxManagerHclRef string) (string, string) {
-	return testutils.RegionHcl(t, createTemporaryVCFAConnection(false).VCDClient, vCenterHclRef, nsxManagerHclRef)
+	hcl, ref := testutils.RegionHcl(t, createTemporaryVCFAConnection(false).VCDClient, vCenterHclRef, nsxManagerHclRef)
+	if ref == "vcfa_region.region" && sharedSetupFailed {
+		// Parallel tests would race to create the same Region on the same NSX Manager
+		t.Fatalf("not creating Region %s: the setup of the shared vCenter and NSX Manager failed", testConfig.Tm.Region)
+	}
+	return hcl, ref
 }
 
 // getRegionVmClassesHcl gets HCL code to fetch Region VM Classes given by the testing config
