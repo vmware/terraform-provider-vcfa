@@ -519,6 +519,9 @@ func setupVcAndNsx() (func() error, error) {
 	return cleanupFunc, nil
 }
 
+// sharedSetupFailed is set when setupVcAndNsx fails
+var sharedSetupFailed bool
+
 // shared vCenter and NSX Manager, set by setupVcAndNsx
 var (
 	sharedVcenter    *govcd.VCenter
@@ -733,13 +736,16 @@ func getOrCreateVCenter(tmClient *govcd.VCDClient) (*govcd.VCenter, func() error
 	// Refresh connected vCenter to be sure that all artifacts are loaded
 	printfTrace("# Refreshing vCenter %s\n", vc.VSphereVCenter.Url)
 
-	err = vc.RefreshVcenter()
+	// VCFA can run its own periodic refresh of a freshly added vCenter at the same time as this request, and
+	// the two can collide (HTTP 500 'Batch update returned unexpected row count ... vcf_compute_cluster_inv').
+	// The vCenter is already created at this point, so only the refresh is retried
+	err = retryOnError("refresh vCenter", sharedSetupRetries, sharedSetupRetryDelay, vc.RefreshVcenter)
 	if err != nil {
 		return nil, nil, err
 	}
 
 	printfTrace("# Refreshing Storage Profiles in vCenter %s\n", vc.VSphereVCenter.Url)
-	err = vc.RefreshStorageProfiles()
+	err = retryOnError("refresh vCenter storage profiles", sharedSetupRetries, sharedSetupRetryDelay, vc.RefreshStorageProfiles)
 	if err != nil {
 		return nil, nil, err
 	}
@@ -770,6 +776,30 @@ func getOrCreateVCenter(tmClient *govcd.VCDClient) (*govcd.VCenter, func() error
 		}
 		return nil
 	}, nil
+}
+
+const (
+	// sharedSetupRetries is the number of attempts for operations of the shared vCenter setup that can fail transiently
+	sharedSetupRetries = 3
+	// sharedSetupRetryDelay is the time to wait between attempts
+	sharedSetupRetryDelay = 15 * time.Second
+)
+
+// retryOnError runs fn up to attempts times, sleeping delay between attempts, and returns the last error
+// if all of them fail. It must only wrap idempotent operations
+func retryOnError(what string, attempts int, delay time.Duration, fn func() error) error {
+	var err error
+	for attempt := 1; attempt <= attempts; attempt++ {
+		err = fn()
+		if err == nil {
+			return nil
+		}
+		if attempt < attempts {
+			fmt.Printf("# %s failed (attempt %d of %d), retrying in %s: %s\n", what, attempt, attempts, delay, err)
+			time.Sleep(delay)
+		}
+	}
+	return fmt.Errorf("%s failed after %d attempts: %s", what, attempts, err)
 }
 
 func waitForListenerStatusConnected(v *govcd.VCenter) error {
@@ -857,7 +887,12 @@ func runPriorityTestsOnce(t *testing.T, recordResult func(name string, passed bo
 	fmt.Printf("# Setting up shared vCenter and NSX Manager\n")
 	cleanup, err := setupVcAndNsx()
 	if err != nil {
-		fmt.Printf("error setting up shared VC and NSX: %s", err)
+		// Without the shared vCenter and NSX Manager there is no shared Region either, so parallel tests would
+		// try to create the same Region at the same time and fail with misleading errors. Make getRegionHcl
+		// refuse to do it and fail this test with the real cause
+		sharedSetupFailed = true
+		fmt.Printf("error setting up shared VC and NSX: %s\n", err)
+		t.Fatalf("error setting up shared vCenter and NSX Manager, dependent tests are not reliable: %s", err)
 	}
 	fmt.Printf("# Done setting up shared vCenter and NSX Manager\n")
 	priorityTestCleanupFunc = cleanup

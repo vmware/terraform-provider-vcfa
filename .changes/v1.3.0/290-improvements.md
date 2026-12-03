@@ -1,0 +1,1 @@
+- Improve the reliability of the acceptance tests: retry the refresh of the shared vCenter, and fail fast, instead of running dependent tests, when the shared vCenter and NSX Manager setup fails [GH-290]
