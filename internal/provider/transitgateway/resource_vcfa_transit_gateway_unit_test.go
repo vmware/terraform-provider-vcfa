@@ -178,3 +178,14 @@ func TestExternalConnectionExactlyOneConnection(t *testing.T) {
 		})
 	}
 }
+
+// TestTransitSubnetsAreComputed checks that the system-assigned transit subnets, which the API returns when
+// they are not configured, do not make the result of the apply inconsistent with the plan.
+func TestTransitSubnetsAreComputed(t *testing.T) {
+	var resp resource.SchemaResponse
+	(&vcfaTransitGatewayResource{}).Schema(context.Background(), resource.SchemaRequest{}, &resp)
+	subnets := resp.Schema.Attributes["transit_subnets"]
+	if !subnets.IsOptional() || !subnets.IsComputed() {
+		t.Errorf("transit_subnets must be optional and computed, got optional=%v computed=%v", subnets.IsOptional(), subnets.IsComputed())
+	}
+}
