@@ -24,6 +24,7 @@ import (
 	"github.com/vmware/terraform-provider-vcfa/internal/provider/vksclusterclass"
 	"github.com/vmware/terraform-provider-vcfa/internal/provider/vksclusterkubeconfig"
 	"github.com/vmware/terraform-provider-vcfa/internal/provider/vkskubernetesrelease"
+	"github.com/vmware/terraform-provider-vcfa/internal/provider/vpcconnectivityprofile"
 )
 
 // Ensure the implementation satisfies the expected interfaces
@@ -151,6 +152,7 @@ func (p *VcfaFrameworkProvider) Resources(_ context.Context) []func() resource.R
 		orgexternaluser.NewVcfaOrgExternalUserResource,                   // 1.3
 		project.NewVcfaProjectResource,                                   // 1.3
 		supervisornamespaceclass.NewVcfaSupervisorNamespaceClassResource, // 1.3
+		vpcconnectivityprofile.NewVcfaVpcConnectivityProfileResource,     // 1.3
 		transitgateway.NewVcfaTransitGatewayResource,                     // 1.3
 	}
 }
@@ -166,6 +168,7 @@ func (p *VcfaFrameworkProvider) DataSources(_ context.Context) []func() datasour
 		orgexternaluser.NewVcfaOrgExternalUserDataSource,                   // 1.3
 		project.NewVcfaProjectDataSource,                                   // 1.3
 		supervisornamespaceclass.NewVcfaSupervisorNamespaceClassDataSource, // 1.3
+		vpcconnectivityprofile.NewVcfaVpcConnectivityProfileDataSource,     // 1.3
 		transitgateway.NewVcfaTransitGatewayDataSource,                     // 1.3
 	}
 }

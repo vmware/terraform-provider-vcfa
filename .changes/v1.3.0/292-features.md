@@ -1,0 +1,2 @@
+- **New Resource:** `vcfa_vpc_connectivity_profile` to manage a VPC Connectivity Profile [GH-292]
+- **New Data Source:** `vcfa_vpc_connectivity_profile` to read a VPC Connectivity Profile [GH-292]
