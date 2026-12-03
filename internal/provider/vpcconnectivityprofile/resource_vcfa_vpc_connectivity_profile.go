@@ -80,7 +80,7 @@ func (r *vcfaVpcConnectivityProfileResource) Create(ctx context.Context, req res
 	}
 
 	var created vcfatypes.VpcConnectivityProfile
-	if err := kubernetesClient.CreateClusterScopedResource(ctx, vcfatypes.GetVpcConnectivityProfileGVR(), &profile, &created, false); err != nil {
+	if err := kubernetesClient.CreateClusterScopedResourceRetrying(ctx, vcfatypes.GetVpcConnectivityProfileGVR(), &profile, &created, createTimeout); err != nil {
 		resp.Diagnostics.AddError(
 			fmt.Sprintf("error creating %s %s", vcfatypes.LabelVpcConnectivityProfile, name),
 			fmt.Sprintf("could not create %s %s: %s", vcfatypes.LabelVpcConnectivityProfile, name, err.Error()),
