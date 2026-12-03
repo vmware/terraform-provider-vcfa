@@ -9,10 +9,12 @@ import "regexp"
 // Kubernetes validation regex patterns derived from upstream kubebuilder:validation:Pattern markers.
 var (
 	// ReDNSSubdomain matches a DNS subdomain: lowercase alphanumeric, hyphens, dots; start/end alphanumeric.
-	ReDNSSubdomain = regexp.MustCompile(`^[a-z0-9]([-a-z0-9]*[a-z0-9])?(\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*$`)
+	ReDNSSubdomain        = regexp.MustCompile(`^[a-z0-9]([-a-z0-9]*[a-z0-9])?(\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*$`)
+	ReDNSSubdomainMessage = "must consist of lowercase alphanumeric characters, '-' or '.', and must start and end with an alphanumeric character"
 
 	// ReDNSLabel matches a DNS label: lowercase alphanumeric and hyphens only; start/end alphanumeric.
-	ReDNSLabel = regexp.MustCompile(`^[a-z0-9]([-a-z0-9]*[a-z0-9])?$`)
+	ReDNSLabel        = regexp.MustCompile(`^[a-z0-9]([-a-z0-9]*[a-z0-9])?$`)
+	ReDNSLabelMessage = "must consist of lowercase alphanumeric characters or '-', and must start and end with an alphanumeric character"
 
 	// ReK8sKind matches a Kubernetes kind: alphabetic start, alphanumeric and hyphens.
 	ReK8sKind = regexp.MustCompile(`^[a-zA-Z]([-a-zA-Z0-9]*[a-zA-Z0-9])?$`)

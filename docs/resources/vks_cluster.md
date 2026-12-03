@@ -67,7 +67,7 @@ resource "vcfa_vks_cluster" "example" {
 
 The following arguments are supported:
 
-- `name` - (Required, Forces new resource) Name of the VKS Cluster. Must be RFC 1123 DNS subdomain compliant.
+- `name` - (Required, Forces new resource) Name of the VKS Cluster. It must be at most 253 characters, consisting of lowercase alphanumeric characters, '-' or '.', and starting and ending with an alphanumeric character.
 - `context` - (Required, Forces new resource) VCF Automation context for managing this cluster; changing either field forces replacement. See [Context](#context).
 - `cluster_class` - (Required) Reference to the ClusterClass used by this cluster. See [Cluster Class](#cluster-class).
 - `version` - (Required) Desired Kubernetes Release version for the cluster (e.g. `v1.34.1+vmware.1`).
@@ -106,9 +106,9 @@ The `context` block contains the following required attributes:
 
 The `cluster_class` argument has the following structure:
 
-- `name` - (Required) Name of the ClusterClass (1–253 characters; DNS subdomain format). Changing it rebases
+- `name` - (Required) Name of the ClusterClass. It must be at most 253 characters, consisting of lowercase alphanumeric characters, '-' or '.', and starting and ending with an alphanumeric character. Changing it rebases
   the cluster onto the new ClusterClass in-place; the backend rejects ClusterClasses that are not compatible.
-- `namespace` - (Optional, Forces new resource) Namespace of the ClusterClass (1–63 characters; DNS label format).
+- `namespace` - (Optional, Forces new resource) Namespace of the ClusterClass.
 
 ~> When upgrading `version` to a Kubernetes release that the current ClusterClass does not support, the backend
 may automatically move the cluster to the newest compatible ClusterClass (e.g. `builtin-generic-v3.6.0` to
@@ -147,7 +147,7 @@ The `control_plane` argument has the following structure:
 The `machine_deployments` argument is a set of entries with the following structure:
 
 - `class` - (Required) Name of the MachineDeploymentClass defined in the ClusterClass (1–256 characters).
-- `name` - (Required) Unique identifier for this MachineDeployment within the cluster topology (1–63 characters; DNS subdomain format).
+- `name` - (Required) Unique identifier for this MachineDeployment within the cluster topology. It must be at most 63 characters, consisting of lowercase alphanumeric characters or `-`, and starting and ending with an alphanumeric character.
 - `metadata` - (Optional) Labels and annotations merged with the ClusterClass MachineDeployment metadata at runtime.
   - `labels` - (Optional) Map of string key-value labels.
   - `annotations` - (Optional) Map of string key-value annotations.

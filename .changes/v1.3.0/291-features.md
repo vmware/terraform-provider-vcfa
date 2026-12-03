@@ -1,0 +1,2 @@
+- **New Resource:** `vcfa_transit_gateway` to manage a Transit Gateway [GH-291]
+- **New Data Source:** `vcfa_transit_gateway` to read a Transit Gateway [GH-291]

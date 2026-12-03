@@ -1,0 +1,1 @@
+- Bump github.com/hashicorp/terraform-plugin-sdk/v2 to v2.41.1 [GH-285]

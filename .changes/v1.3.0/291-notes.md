@@ -1,0 +1,1 @@
+- Move the test helpers that build the HCL of the vCenter, NSX Manager, Region, IP Space, Provider Gateway and Edge Cluster to `internal/testutils`, so they can be reused by the framework-based tests [GH-291]

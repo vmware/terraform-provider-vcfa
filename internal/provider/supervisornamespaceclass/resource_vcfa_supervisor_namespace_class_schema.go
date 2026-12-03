@@ -47,7 +47,7 @@ func (r *vcfaSupervisorNamespaceClassResource) Schema(_ context.Context, _ resou
 				PlanModifiers: []planmodifier.String{stringplanmodifier.RequiresReplace()},
 				Validators: []validator.String{
 					stringvalidator.LengthBetween(1, 63),
-					stringvalidator.RegexMatches(kubernetes.ReDNSLabel, "must consist of lowercase alphanumeric characters or '-', and must start and end with an alphanumeric character"),
+					stringvalidator.RegexMatches(kubernetes.ReDNSLabel, kubernetes.ReDNSLabelMessage),
 				},
 			},
 			"description": schema.StringAttribute{

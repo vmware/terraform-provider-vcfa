@@ -50,7 +50,7 @@ resource "vcfa_supervisor_namespace_class" "small" {
 
 The following arguments are supported:
 
-- `name` - (Required) Name of the Supervisor Namespace Class. It must be a lowercase DNS label of at most 63 characters. Changing it forces a new resource to be created.
+- `name` - (Required) Name of the Supervisor Namespace Class. It must be at most 63 characters, consisting of lowercase alphanumeric characters or `-`, and starting and ending with an alphanumeric character. Changing it forces a new resource to be created.
 - `description` - (Optional) Description of the Supervisor Namespace Class, of at most 2000 characters.
 - `storage_classes` - (Required) Storage classes available in the Supervisor Namespaces created from the class. At least one is required:
   - `name` - (Required) Name of the storage class, or `*` for all of them.

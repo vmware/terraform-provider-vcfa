@@ -41,6 +41,17 @@ func SetFrom(ctx context.Context, elemType attr.Type, val any, diags *diag.Diagn
 	return set
 }
 
+// StringList converts a slice of strings into a types.List of strings, returning a null list when
+// the slice is empty, so that an absent optional attribute is not reported as an empty list.
+func StringList(ctx context.Context, values []string, diags *diag.Diagnostics) types.List {
+	if len(values) == 0 {
+		return types.ListNull(types.StringType)
+	}
+	l, d := types.ListValueFrom(ctx, types.StringType, values)
+	diags.Append(d...)
+	return l
+}
+
 // SanitizeUnknownForState walks every Terraform Plugin Framework value embedded in the model
 // struct tree and replaces any "unknown" value with its null equivalent. Terraform rejects
 // unknown state values after apply, so this must be called before resp.State.Set when the
