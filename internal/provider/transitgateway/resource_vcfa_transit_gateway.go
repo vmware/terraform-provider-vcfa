@@ -81,7 +81,7 @@ func (r *vcfaTransitGatewayResource) Create(ctx context.Context, req resource.Cr
 	}
 
 	var created vcfatypes.TransitGateway
-	if err := kubernetesClient.CreateClusterScopedResource(ctx, vcfatypes.GetTransitGatewayGVR(), &gateway, &created, false); err != nil {
+	if err := kubernetesClient.CreateClusterScopedResourceRetrying(ctx, vcfatypes.GetTransitGatewayGVR(), &gateway, &created, createTimeout); err != nil {
 		resp.Diagnostics.AddError(
 			fmt.Sprintf("error creating %s %s", vcfatypes.LabelTransitGateway, name),
 			fmt.Sprintf("could not create %s %s: %s", vcfatypes.LabelTransitGateway, name, err.Error()),

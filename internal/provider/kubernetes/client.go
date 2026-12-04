@@ -8,9 +8,13 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"log"
 	"net/http"
 	"reflect"
+	"strings"
+	"time"
 
+	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/retry"
 	"github.com/vmware/go-vcloud-director/v3/util"
 	corev1 "k8s.io/api/core/v1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
@@ -30,6 +34,11 @@ import (
 
 const (
 	defaultFieldManager = "terraform-provider-vcfa"
+
+	// markedForDeletionMessage is part of the error that NSX returns when a resource is created with the path of one that
+	// it has deleted, but not purged yet. The Kubernetes resource is already gone at that point, so waiting for it to
+	// disappear is not enough.
+	markedForDeletionMessage = "is marked for deletion"
 )
 
 type Client struct {
@@ -138,6 +147,28 @@ func (k *Client) CreateClusterScopedResource(ctx context.Context, gvr schema.Gro
 	}
 
 	return nil
+}
+
+// IsMarkedForDeletionError reports whether the error says that NSX has not purged yet a deleted resource of the same path.
+func IsMarkedForDeletionError(err error) bool {
+	return err != nil && strings.Contains(err.Error(), markedForDeletionMessage)
+}
+
+// CreateClusterScopedResourceRetrying creates the cluster-scoped resource like CreateClusterScopedResource, and retries
+// while NSX still has a resource of the same path that was deleted, which is purged after a few minutes, until the
+// timeout expires. It makes the replacement of a resource work, as it is deleted and created right away.
+func (k *Client) CreateClusterScopedResourceRetrying(ctx context.Context, gvr schema.GroupVersionResource, payload any, outType any, timeout time.Duration) error {
+	return retry.RetryContext(ctx, timeout, func() *retry.RetryError {
+		err := k.CreateClusterScopedResource(ctx, gvr, payload, outType, false)
+		if IsMarkedForDeletionError(err) {
+			log.Printf("[DEBUG] %s is not purged yet, retrying the creation: %s", gvr.Resource, err)
+			return retry.RetryableError(err)
+		}
+		if err != nil {
+			return retry.NonRetryableError(err)
+		}
+		return nil
+	})
 }
 
 func (k *Client) ReadClusterScopedResource(ctx context.Context, name string, gvr schema.GroupVersionResource, outType any) error {

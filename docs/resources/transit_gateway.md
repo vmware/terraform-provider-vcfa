@@ -64,7 +64,7 @@ The following arguments are supported:
 - `name` - (Required) Name of the Transit Gateway. It must be at most 253 characters, consisting of lowercase alphanumeric characters, '-' or '.', and starting and ending with an alphanumeric character. Changing it forces a new resource.
 - `region_name` - (Required) Name of the Region where the Transit Gateway is placed. Changing it forces a new resource.
 - `description` - (Optional) Description of the Transit Gateway.
-- `transit_subnets` - (Optional) IPv4 CIDRs of the internal VPC attachment networks.
+- `transit_subnets` - (Optional) IPv4 CIDRs of the internal VPC attachment networks. When not set, the system assigns them, and they are exported in the state.
 - `external_connections` - (Optional) External connections that the Transit Gateway is attached to. The external connections that are not listed are detached, including the ones that were not attached by Terraform, so they must all be listed to keep them:
   - `name` - (Required) Name of the external connection, unique within the Transit Gateway. It must be at most 63 characters, consisting of lowercase alphanumeric characters or '-', and must start and end with an alphanumeric character.
   - `centralized_connection_name` - (Optional) Name of the Provider Gateway to attach.
