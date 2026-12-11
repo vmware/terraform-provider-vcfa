@@ -273,6 +273,9 @@ feature flag that can be located at: *Provider > Feature Flags*.
 
 After turning it on (`true`), the created `vcfa_rights_bundle` should appear listed.
 
+~> **Warning:** With `Advanced Rights Bundle Mode` enabled, modifying rights bundles (including the default ones,
+or changing the organizations they are published to) can cause organizations to lose access to core rights.
+
 [terraform]: https://www.terraform.io/
 [terraform-state]: https://developer.hashicorp.com/terraform/language/state
 [hashicorp]: https://www.hashicorp.com/

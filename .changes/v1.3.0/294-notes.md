@@ -1,0 +1,1 @@
+- Warn in the `vcfa_rights_bundle` documentation that using `Advanced Rights Bundle Mode` and modifying rights bundles can lead to organizations losing access to core rights [GH-294]
