@@ -55,7 +55,7 @@ var globalDataSourceMap = map[string]*schema.Resource{
 	"vcfa_provider_gateway":                  datasourceVcfaProviderGateway(),                // 1.0
 	"vcfa_edge_cluster":                      datasourceVcfaEdgeCluster(),                    // 1.0
 	"vcfa_edge_cluster_qos":                  datasourceVcfaEdgeClusterQos(),                 // 1.0
-	"vcfa_virtual_network_appliance_cluster": datasourceVcfaVirtualNetworkApplianceCluster(), // 1.2.4
+	"vcfa_virtual_network_appliance_cluster": datasourceVcfaVirtualNetworkApplianceCluster(), // 1.3.0
 	"vcfa_org_networking":                    datasourceVcfaOrgNetworking(),                  // 1.0
 	"vcfa_org_settings":                      datasourceVcfaOrgSettings(),                    // 1.0
 	"vcfa_org_regional_networking":           datasourceVcfaOrgRegionalNetworking(),          // 1.0

@@ -1,6 +1,6 @@
-## 1.2.4 (Unreleased)
+## 1.3.0 (Unreleased)
 
-Changes in progress for v1.2.4 are available at [.changes/v1.2.4](https://github.com/vmware/terraform-provider-vcfa/tree/main/.changes/v1.2.4) until the release.
+Changes in progress for v1.3.0 are available at [.changes/v1.3.0](https://github.com/vmware/terraform-provider-vcfa/tree/main/.changes/v1.3.0) until the release.
 
 ## 1.2.3 (September 26, 2026)
 
