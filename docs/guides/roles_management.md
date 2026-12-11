@@ -75,6 +75,11 @@ rights bundle define which rights, independently of a global role listing, can b
 -> If you create a Rights Bundle, and it is not visible in UI (_Provider > Access Control > Rights Bundles_),
 be sure to enable the `Advanced Rights Bundle Mode` feature flag in _Provider > Feature Flags_.
 
+~> **Warning:** When `Advanced Rights Bundle Mode` is enabled, modifying rights bundles (including the
+default ones, or changing their publishing to organizations) can cause organizations to **lose access to
+core rights** needed to operate. Review the rights and the organizations a bundle is published to
+before applying changes, and avoid altering the default rights bundles.
+
 An example is necessary to understand the concept.
 
 Let's say that, as a provider, you change the publishing of the rights bundle `Default Tenant Rights Bundle` and restrict its
