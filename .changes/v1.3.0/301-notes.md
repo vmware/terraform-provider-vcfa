@@ -1,0 +1,6 @@
+- Bump k8s.io/api to v0.37.4 [GH-301]
+- Bump k8s.io/apiextensions-apiserver to v0.37.4 [GH-301]
+- Bump k8s.io/apimachinery to v0.37.4 [GH-301]
+- Bump k8s.io/client-go to v0.37.4 [GH-301]
+- Bump github.com/golang-jwt/jwt/v5 to v5.4.0 [GH-301]
+- Bump golang.org/x/net to v0.62.0 [GH-301]
