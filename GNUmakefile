@@ -129,6 +129,10 @@ testtm-binary-prepare: install
 	@sh -c "'$(CURDIR)/scripts/runtest.sh' short-provider-tm"
 	@sh -c "'$(CURDIR)/scripts/runtest.sh' binary-prepare"
 
+# builds the test binaries of vcfa/ and internal/acceptance (with their manifest) in the directory TEST_BINARIES_DIR, to run them without the Go toolchain
+test-binaries:
+	@'$(CURDIR)/scripts/build-test-binaries.sh' $(or $(TEST_BINARIES_DIR),test-binaries)
+
 # vets all .go files
 vet:
 	@echo "go vet ."
@@ -167,5 +171,5 @@ test-compile:
 tagverify:
 	@scripts/test-tags.sh
 
-.PHONY: build test testacc-race-seq testacc vet static fmt fmtcheck tidy-check test-compile
+.PHONY: build test test-binaries testacc-race-seq testacc vet static fmt fmtcheck tidy-check test-compile
 

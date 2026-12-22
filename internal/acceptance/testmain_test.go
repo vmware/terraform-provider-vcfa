@@ -1,10 +1,12 @@
-//go:build vks || ALL
+//go:build org || tm || vks || ALL || functional
 
 // © Broadcom. All Rights Reserved.
 // The term "Broadcom" refers to Broadcom Inc. and/or its subsidiaries.
 // SPDX-License-Identifier: MPL-2.0
 
-package vkscluster_test
+// Package acceptance has the acceptance tests of the resources and data sources of the provider, which run
+// against a VCFA. They share the vCenter, NSX Manager and Region that TestMain creates once for all of them.
+package acceptance
 
 import (
 	"testing"

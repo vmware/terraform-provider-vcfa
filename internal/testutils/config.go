@@ -158,6 +158,10 @@ func GetTestConfig(t *testing.T) TestConfig {
 			t.Fatalf("could not unmarshal config file %s: %s", loadedFile, err)
 		}
 		applyVksDefaults(&loadedConfig)
+		// Like the vcfa package tests do, so that the acceptance tests run without TF_ACC set in the environment.
+		if loadedConfig.Provider.TerraformAcceptanceTests {
+			_ = os.Setenv("TF_ACC", "1")
+		}
 		if TestOrgUser {
 			applyOrgUserCredentials(t, &loadedConfig)
 		}

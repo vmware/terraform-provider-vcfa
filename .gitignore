@@ -49,3 +49,4 @@ go.work.sum
 
 # File cache directory
 test-resources/cache/*
+/test-binaries/

@@ -1,0 +1,4 @@
+- Add `scripts/build-test-binaries.sh` and `make test-binaries` to build the test binaries of `vcfa` and `internal/acceptance` with a manifest to run them [GH-306]
+- Set `TF_ACC` from the test configuration (`tfAcceptanceTests`) in the acceptance tests of `internal` [GH-306]
+- Create the vCenter, NSX Manager and Region once per test binary of `internal`, instead of once per test, and reuse them in its acceptance tests [GH-306]
+- Move the acceptance tests of `internal/provider` to the `internal/acceptance` package, so that they run in a single test binary [GH-306]
