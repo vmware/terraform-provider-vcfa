@@ -16,12 +16,10 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
-	"sync"
 	"testing"
 	"time"
 
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
-	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/vmware/go-vcloud-director/v3/ccitypes"
 	"github.com/vmware/go-vcloud-director/v3/govcd"
 	"github.com/vmware/go-vcloud-director/v3/types/v56"
@@ -339,11 +337,6 @@ func TestMain(m *testing.M) {
 		},
 		HandlePartitioning: handlePartitioning,
 		OnTestFailure: func(t *testing.T) {
-			// Other parallel tests may still be running, and the leftovers removal could delete their
-			// entities. Leftovers of parallel tests are removed in the final cleanup
-			if _, isParallel := parallelTests.Load(t.Name()); isParallel {
-				return
-			}
 			tmClient, err := getTestVCFAFromJson(testConfig)
 			if err != nil {
 				t.Logf("error getting a govcd client: %s\n", err)
@@ -541,17 +534,6 @@ func setupSharedRegion() error {
 	sharedRegionCleanupFunc = regionCleanup
 	testutils.SharedRegionName = testConfig.Tm.Region
 	return nil
-}
-
-// parallelTests stores the names of the tests that run with parallelTest
-var parallelTests sync.Map
-
-// parallelTest runs the given test case in parallel with other parallel tests. Tests using it must create entities
-// with names unique to the test (not shared with other tests, like the Org in the testing configuration)
-func parallelTest(t *testing.T, c resource.TestCase) {
-	t.Helper()
-	parallelTests.Store(t.Name(), true)
-	resource.ParallelTest(t, c)
 }
 
 // sharedRegionCleanupFunc removes the Region created by getOrCreateSharedRegion, if any

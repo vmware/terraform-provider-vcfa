@@ -59,7 +59,7 @@ func TestAccVcfaOrgLdap(t *testing.T) {
 	orgDef := "vcfa_org.org1"
 	ldapResourceDef := "vcfa_org_ldap.ldap"
 	ldapDatasourceDef := "data.vcfa_org_ldap.ldap-ds"
-	parallelTest(t, resource.TestCase{
+	resource.Test(t, resource.TestCase{
 		ProviderFactories: testAccProviders,
 		Steps: []resource.TestStep{
 			{

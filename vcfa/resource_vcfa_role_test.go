@@ -52,7 +52,7 @@ func TestAccVcfaRole(t *testing.T) {
 
 	resourceRole := "vcfa_role." + roleName
 	resourceOrg := "vcfa_org.org1"
-	parallelTest(t, resource.TestCase{
+	resource.Test(t, resource.TestCase{
 		ProviderFactories: testAccProviders,
 		CheckDestroy:      testAccCheckRoleDestroy(resourceOrg, resourceRole),
 		Steps: []resource.TestStep{

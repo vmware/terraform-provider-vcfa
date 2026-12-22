@@ -73,7 +73,7 @@ func TestAccVcfaContentLibraryProvider(t *testing.T) {
 
 	cachedId := &testCachedFieldValue{}
 
-	parallelTest(t, resource.TestCase{
+	resource.Test(t, resource.TestCase{
 		ProviderFactories: testAccProviders,
 		ExternalProviders: map[string]resource.ExternalProvider{
 			"vsphere": {
@@ -374,7 +374,7 @@ func TestAccVcfaContentLibraryTenant(t *testing.T) {
 	// remains cached.
 	defer cachedVCDClients.reset()
 
-	parallelTest(t, resource.TestCase{
+	resource.Test(t, resource.TestCase{
 		Steps: []resource.TestStep{
 			{
 				ProviderFactories: testAccProviders,

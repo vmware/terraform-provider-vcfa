@@ -1,0 +1,2 @@
+- Show the plain-text error body (e.g. gateway timeouts) instead of an `invalid character` JSON parsing error [GH-307]
+- Run the Org acceptance tests sequentially to avoid Tenant Manager deadlocks between concurrent Org operations [GH-307]

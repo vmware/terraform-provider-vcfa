@@ -38,7 +38,7 @@ func TestAccVcfaOrg(t *testing.T) {
 		return
 	}
 
-	parallelTest(t, resource.TestCase{
+	resource.Test(t, resource.TestCase{
 		ProviderFactories: testAccProviders,
 		Steps: []resource.TestStep{
 			{
@@ -149,7 +149,7 @@ func TestAccVcfaOrgClassicTenant(t *testing.T) {
 		return
 	}
 
-	parallelTest(t, resource.TestCase{
+	resource.Test(t, resource.TestCase{
 		ProviderFactories: testAccProviders,
 		Steps: []resource.TestStep{
 			{
