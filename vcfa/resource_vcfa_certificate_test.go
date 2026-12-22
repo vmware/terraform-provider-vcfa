@@ -69,7 +69,7 @@ func TestAccVcfaCertificateResource(t *testing.T) {
 	resourceAddressSysCert := "vcfa_certificate.sysCertificate"
 	resourceAddressSysPrivateCert := "vcfa_certificate.sysCertificateWithPrivate"
 
-	parallelTest(t, resource.TestCase{
+	resource.Test(t, resource.TestCase{
 		ProviderFactories: testAccProviders,
 		Steps: []resource.TestStep{
 			{

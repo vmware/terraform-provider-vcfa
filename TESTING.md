@@ -169,6 +169,10 @@ defined with `resource.ParallelTest`). If there is a need to troubleshoot or sim
 to run sequentially - `make seqtestacc` can be used to achieve it. Only a minority of tests are
 running in parallel mode due to there can't be multiple resources created without having large lab.
 
+Tests that create, update or delete Orgs must use `resource.Test` (sequential). Concurrent Org operations can
+deadlock Tenant Manager on some VCFA versions (a JVM monitor held while waiting for a DB row lock on the Org),
+stalling requests for ~16 minutes until the gateway answers with a 504.
+
 ## Binary testing
 
 By *binary testing* we mean the tests that run using Terraform binary executable, as opposed to running the test through the Go framework.
