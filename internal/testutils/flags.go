@@ -119,5 +119,25 @@ func registerIntFlag(varPointer *int, name, envVar, help string) {
 func RunTestMain(m *testing.M) {
 	RegisterTestFlags()
 	flag.Parse()
-	os.Exit(m.Run())
+
+	// The vCenter, NSX Manager and Region are created once for all the tests of the binary, which then reuse them
+	// (see SetupSharedInfrastructure). They are not created when only listing the tests.
+	cleanup := func() error { return nil }
+	if f := flag.Lookup("test.list"); f == nil || f.Value.String() == "" {
+		var err error
+		cleanup, err = SetupSharedInfrastructure()
+		if err != nil {
+			fmt.Printf("# error setting up the shared infrastructure, dependent tests are not reliable: %s\n", err)
+			_ = cleanup()
+			os.Exit(1)
+		}
+	}
+	exitCode := m.Run()
+	if err := cleanup(); err != nil {
+		fmt.Printf("# error cleaning up the shared infrastructure: %s\n", err)
+		if exitCode == 0 {
+			exitCode = 1
+		}
+	}
+	os.Exit(exitCode)
 }

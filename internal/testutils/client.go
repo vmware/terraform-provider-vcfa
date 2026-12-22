@@ -22,11 +22,18 @@ const minVcfaApiVersion = "40.0"
 // the `vcfa` package, so that helpers in this package do not need to import `vcfa`.
 func NewClient(t *testing.T) *govcd.VCDClient {
 	t.Helper()
-	cfg := GetTestConfig(t)
+	client, err := newClient(GetTestConfig(t))
+	if err != nil {
+		t.Fatal(err)
+	}
+	return client
+}
 
+// newClient builds an authenticated go-vcloud-director client from the test configuration.
+func newClient(cfg TestConfig) (*govcd.VCDClient, error) {
 	authURL, err := url.ParseRequestURI(cfg.Provider.Url)
 	if err != nil {
-		t.Fatalf("error parsing provider URL %q: %s", cfg.Provider.Url, err)
+		return nil, fmt.Errorf("error parsing provider URL %q: %s", cfg.Provider.Url, err)
 	}
 
 	userAgent := fmt.Sprintf("terraform-provider-vcfa-test/dev (%s/%s; isProvider:%t)",
@@ -38,10 +45,10 @@ func NewClient(t *testing.T) *govcd.VCDClient {
 	)
 
 	if err := authenticate(client, cfg); err != nil {
-		t.Fatalf("error authenticating VCFA client: %s", err)
+		return nil, fmt.Errorf("error authenticating VCFA client: %s", err)
 	}
 
-	return client
+	return client, nil
 }
 
 // authenticate ports the authentication selection logic used by the provider, choosing the

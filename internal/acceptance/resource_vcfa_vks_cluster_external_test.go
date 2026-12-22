@@ -4,7 +4,7 @@
 // The term "Broadcom" refers to Broadcom Inc. and/or its subsidiaries.
 // SPDX-License-Identifier: MPL-2.0
 
-package vkscluster_test
+package acceptance
 
 import (
 	"strconv"
