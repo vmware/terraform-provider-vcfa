@@ -23,6 +23,7 @@ var (
 	_ resource.Resource                = (*vcfaTransitGatewayResource)(nil)
 	_ resource.ResourceWithConfigure   = (*vcfaTransitGatewayResource)(nil)
 	_ resource.ResourceWithImportState = (*vcfaTransitGatewayResource)(nil)
+	_ resource.ResourceWithModifyPlan  = (*vcfaTransitGatewayResource)(nil)
 )
 
 type vcfaTransitGatewayResource struct {
@@ -48,6 +49,24 @@ func (r *vcfaTransitGatewayResource) Configure(_ context.Context, req resource.C
 		return
 	}
 	r.tmClient = tmClient
+}
+
+// ModifyPlan keeps the realized attribute of the state, as it is true again once an update with
+// wait_for_realized finishes, so the plan does not show it as known after apply.
+func (r *vcfaTransitGatewayResource) ModifyPlan(ctx context.Context, req resource.ModifyPlanRequest, resp *resource.ModifyPlanResponse) {
+	if req.State.Raw.IsNull() || req.Plan.Raw.IsNull() {
+		return
+	}
+	var plan, state vcfaTransitGatewayResourceModel
+	resp.Diagnostics.Append(req.Plan.Get(ctx, &plan)...)
+	resp.Diagnostics.Append(req.State.Get(ctx, &state)...)
+	if resp.Diagnostics.HasError() {
+		return
+	}
+	if state.Realized.ValueBool() && plan.WaitForRealized.ValueBool() {
+		plan.Realized = state.Realized
+		resp.Diagnostics.Append(resp.Plan.Set(ctx, &plan)...)
+	}
 }
 
 func (r *vcfaTransitGatewayResource) Create(ctx context.Context, req resource.CreateRequest, resp *resource.CreateResponse) {
@@ -253,8 +272,13 @@ func (r *vcfaTransitGatewayResource) Update(ctx context.Context, req resource.Up
 		return
 	}
 
+	planned := plan
 	mapTransitGatewayToResourceModel(ctx, &updated, &plan, &resp.Diagnostics)
 	mapTransitGatewayAttachmentsToResourceModel(ctx, name, attachments, &plan, &resp.Diagnostics)
+	// The planned value is kept, as it is what the plan showed. The next refresh reads the actual one
+	if !planned.Realized.IsUnknown() {
+		plan.Realized = planned.Realized
+	}
 	resp.Diagnostics.Append(resp.State.Set(ctx, &plan)...)
 }
 

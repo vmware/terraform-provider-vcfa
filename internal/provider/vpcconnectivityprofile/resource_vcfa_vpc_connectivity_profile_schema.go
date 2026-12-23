@@ -15,6 +15,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/booldefault"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema/boolplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
@@ -57,8 +58,9 @@ func (r *vcfaVpcConnectivityProfileResource) Schema(ctx context.Context, _ resou
 				},
 			},
 			"is_default": schema.BoolAttribute{
-				Computed:    true,
-				Description: fmt.Sprintf("Whether the %s is the default one of the Region, created by the system. Default profiles can be modified but not deleted", vcfatypes.LabelVpcConnectivityProfile),
+				Computed:      true,
+				PlanModifiers: []planmodifier.Bool{boolplanmodifier.UseStateForUnknown()},
+				Description:   fmt.Sprintf("Whether the %s is the default one of the Region, created by the system. Default profiles can be modified but not deleted", vcfatypes.LabelVpcConnectivityProfile),
 			},
 			"external_ip_block_names": schema.ListAttribute{
 				Optional:    true,
