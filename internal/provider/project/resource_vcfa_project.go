@@ -265,7 +265,17 @@ func listProjectRoleBindings(ctx context.Context, k8sClient *kubernetes.Client, 
 	if err := k8sClient.ListNamespaceScopedResources(ctx, projectName, vcfatypes.GetProjectRoleBindingGVR(), "", &list); err != nil {
 		return nil, fmt.Errorf("could not list %ss of %s %s: %w", vcfatypes.LabelProjectRoleBinding, vcfatypes.LabelProject, projectName, err)
 	}
-	return list.Items, nil
+	// The backend can list the binding of a group twice under the same name, once for each form
+	// of the subject name (`devs` and `devs@`), so only the first one is kept.
+	seen := make(map[string]bool, len(list.Items))
+	bindings := make([]vcfatypes.ProjectRoleBinding, 0, len(list.Items))
+	for _, b := range list.Items {
+		if !seen[b.Name] {
+			seen[b.Name] = true
+			bindings = append(bindings, b)
+		}
+	}
+	return bindings, nil
 }
 
 // reconcileMembers makes the role bindings of the Project match the planned members, then

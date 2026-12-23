@@ -1,0 +1,1 @@
+- Disable the default SNAT in `vcfa_vpc_connectivity_profile` acceptance test, as NSX requires external IP blocks to enable it [GH-308]
