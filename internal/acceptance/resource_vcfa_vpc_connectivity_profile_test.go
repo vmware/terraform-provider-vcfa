@@ -39,10 +39,11 @@ func TestAccVcfaVpcConnectivityProfile(t *testing.T) {
 	tenantHcl, tenantRef := testutils.OrgTenantProviderHcl(t, org, orgUser, orgPassword)
 
 	params := testutils.StringMap{
-		"Name":       strings.ReplaceAll(strings.ToLower(t.Name()), "_", "-"),
-		"Region":     cfg.Tm.Region,
-		"ServiceGw":  "true",
-		"DefaultNat": "true",
+		"Name":      strings.ReplaceAll(strings.ToLower(t.Name()), "_", "-"),
+		"Region":    cfg.Tm.Region,
+		"ServiceGw": "true",
+		// NSX rejects the default SNAT without external IP blocks, so it stays disabled.
+		"DefaultNat": "false",
 		"Provider":   "provider = " + tenantRef,
 	}
 	testutils.TestParamsNotEmpty(t, params)
@@ -61,7 +62,6 @@ func TestAccVcfaVpcConnectivityProfile(t *testing.T) {
 
 	params["FuncName"] = t.Name() + "-update"
 	params["ServiceGw"] = "false"
-	params["DefaultNat"] = "false"
 	configText2 := testutils.TemplateFill(t, prerequisites+tenantHcl+testAccProfileResource, params)
 
 	params["FuncName"] = t.Name() + "-ds"
@@ -95,7 +95,7 @@ func TestAccVcfaVpcConnectivityProfile(t *testing.T) {
 					resource.TestCheckResourceAttr(res, "region_name", cfg.Tm.Region),
 					resource.TestCheckResourceAttr(res, "is_default", "false"),
 					resource.TestCheckResourceAttr(res, "service_gateway_enabled", "true"),
-					resource.TestCheckResourceAttr(res, "default_snat_enabled", "true"),
+					resource.TestCheckResourceAttr(res, "default_snat_enabled", "false"),
 					resource.TestCheckResourceAttrSet(res, "transit_gateway_name"),
 				),
 			},
