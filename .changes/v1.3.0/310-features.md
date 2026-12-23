@@ -1,0 +1,2 @@
+- **New Resource:** `vcfa_vpc` to manage a VPC [GH-310]
+- **New Data Source:** `vcfa_vpc` to read a VPC [GH-310]

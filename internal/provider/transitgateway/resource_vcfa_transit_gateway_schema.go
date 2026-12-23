@@ -18,6 +18,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema/boolplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/listplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringdefault"
@@ -62,8 +63,9 @@ func (r *vcfaTransitGatewayResource) Schema(ctx context.Context, _ resource.Sche
 				Description: fmt.Sprintf("Description of the %s", label),
 			},
 			"is_default": schema.BoolAttribute{
-				Computed:    true,
-				Description: fmt.Sprintf("Whether the %s is the default one of the Region, created by the system. The default one can be modified but not deleted", label),
+				Computed:      true,
+				PlanModifiers: []planmodifier.Bool{boolplanmodifier.UseStateForUnknown()},
+				Description:   fmt.Sprintf("Whether the %s is the default one of the Region, created by the system. The default one can be modified but not deleted", label),
 			},
 			"transit_subnets": schema.ListAttribute{
 				Optional:    true,

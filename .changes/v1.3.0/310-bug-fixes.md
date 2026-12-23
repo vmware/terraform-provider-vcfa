@@ -1,0 +1,1 @@
+- `vcfa_transit_gateway` and `vcfa_vpc_connectivity_profile` do not show `is_default` and `realized` as known after apply when updating them [GH-310]
