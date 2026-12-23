@@ -17,6 +17,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/retry"
 	"github.com/vmware/go-vcloud-director/v3/util"
 	corev1 "k8s.io/api/core/v1"
+	apierrors "k8s.io/apimachinery/pkg/api/errors"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 	"k8s.io/apimachinery/pkg/runtime"
@@ -188,6 +189,19 @@ func (k *Client) ReadClusterScopedResource(ctx context.Context, name string, gvr
 	}
 
 	return nil
+}
+
+// ReadClusterScopedResourceIfExists reads a cluster-scoped resource into outType, and reports whether it
+// was found. A resource that does not exist is not an error, any other failure is.
+func (k *Client) ReadClusterScopedResourceIfExists(ctx context.Context, name string, gvr schema.GroupVersionResource, outType any) (bool, error) {
+	err := k.ReadClusterScopedResource(ctx, name, gvr, outType)
+	if err == nil {
+		return true, nil
+	}
+	if apierrors.IsNotFound(err) {
+		return false, nil
+	}
+	return false, err
 }
 
 // ListClusterScopedResources lists the resources matching labelSelector into outType, which
