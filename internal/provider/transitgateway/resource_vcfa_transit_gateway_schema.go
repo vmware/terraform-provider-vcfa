@@ -77,7 +77,7 @@ func (r *vcfaTransitGatewayResource) Schema(ctx context.Context, _ resource.Sche
 				},
 				Validators: []validator.List{
 					listvalidator.SizeAtLeast(1),
-					listvalidator.ValueStringsAre(stringvalidator.LengthAtLeast(1)),
+					listvalidator.ValueStringsAre(validators.IsValidCIDR()),
 				},
 			},
 			"external_connections": schema.SetNestedAttribute{

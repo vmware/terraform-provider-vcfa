@@ -15,6 +15,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 
+	"github.com/vmware/terraform-provider-vcfa/internal/provider/ipblock"
 	"github.com/vmware/terraform-provider-vcfa/internal/provider/orgexternalgroup"
 	"github.com/vmware/terraform-provider-vcfa/internal/provider/orgexternaluser"
 	"github.com/vmware/terraform-provider-vcfa/internal/provider/project"
@@ -149,6 +150,7 @@ func (p *VcfaFrameworkProvider) Configure(_ context.Context, req provider.Config
 func (p *VcfaFrameworkProvider) Resources(_ context.Context) []func() resource.Resource {
 	return []func() resource.Resource{
 		vkscluster.NewVcfaVksClusterResource,                             // 1.2
+		ipblock.NewVcfaIpBlockResource,                                   // 1.3
 		orgexternalgroup.NewVcfaOrgExternalGroupResource,                 // 1.3
 		orgexternaluser.NewVcfaOrgExternalUserResource,                   // 1.3
 		project.NewVcfaProjectResource,                                   // 1.3
@@ -166,6 +168,7 @@ func (p *VcfaFrameworkProvider) DataSources(_ context.Context) []func() datasour
 		vkscluster.NewVcfaVksClusterDataSource,                             // 1.2
 		vkskubernetesrelease.NewVcfaVksKubernetesReleaseDataSource,         // 1.2
 		vksclusterkubeconfig.NewVcfaVksClusterKubeconfigDataSource,         // 1.2
+		ipblock.NewVcfaIpBlockDataSource,                                   // 1.3
 		orgexternalgroup.NewVcfaOrgExternalGroupDataSource,                 // 1.3
 		orgexternaluser.NewVcfaOrgExternalUserDataSource,                   // 1.3
 		project.NewVcfaProjectDataSource,                                   // 1.3

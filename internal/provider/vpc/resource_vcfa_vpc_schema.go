@@ -22,6 +22,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/types"
 
 	"github.com/vmware/terraform-provider-vcfa/internal/provider/kubernetes"
+	"github.com/vmware/terraform-provider-vcfa/internal/provider/validators"
 	"github.com/vmware/terraform-provider-vcfa/internal/vcfatypes"
 )
 
@@ -68,7 +69,7 @@ func (r *vcfaVpcResource) Schema(ctx context.Context, _ resource.SchemaRequest, 
 				Description: "Private IPv4 CIDRs of the private subnets of the VPC. A private IP block is created for each one. At most 5",
 				Validators: []validator.List{
 					listvalidator.SizeBetween(1, 5),
-					listvalidator.ValueStringsAre(stringvalidator.LengthAtLeast(1)),
+					listvalidator.ValueStringsAre(validators.IsValidCIDR()),
 				},
 			},
 			"ip_quotas": schema.ListAttribute{
