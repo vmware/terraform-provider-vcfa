@@ -1,0 +1,1 @@
+- Fix `vcfa_project` `members` mismatching the state when the backend lists the role binding of a group twice [GH-309]

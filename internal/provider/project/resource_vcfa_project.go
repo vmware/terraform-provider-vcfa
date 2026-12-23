@@ -8,6 +8,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"strings"
 
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/path"
@@ -160,7 +161,7 @@ func (r *vcfaProjectResource) Read(ctx context.Context, req resource.ReadRequest
 
 	if !state.Members.IsNull() || len(imported) > 0 {
 		prior := extractMembers(ctx, state.Members, &resp.Diagnostics)
-		bindings, err := listProjectRoleBindings(ctx, kubernetesClient, name)
+		bindings, err := listProjectRoleBindings(ctx, kubernetesClient, name, expectedRoles(prior))
 		if err != nil {
 			resp.Diagnostics.AddError(fmt.Sprintf("error reading %s %s", vcfatypes.LabelProject, name), err.Error())
 			return
@@ -260,22 +261,67 @@ func (r *vcfaProjectResource) ImportState(ctx context.Context, req resource.Impo
 // listProjectRoleBindings returns all the role bindings of a Project. The backend returns every
 // item when the list is not limited. It answers with a 400, not a 404, when the Project does not
 // exist, so callers read the Project first.
-func listProjectRoleBindings(ctx context.Context, k8sClient *kubernetes.Client, projectName string) ([]vcfatypes.ProjectRoleBinding, error) {
+func listProjectRoleBindings(ctx context.Context, k8sClient *kubernetes.Client, projectName string, expectedRoles map[string]string) ([]vcfatypes.ProjectRoleBinding, error) {
 	var list vcfatypes.ProjectRoleBindingList
 	if err := k8sClient.ListNamespaceScopedResources(ctx, projectName, vcfatypes.GetProjectRoleBindingGVR(), "", &list); err != nil {
 		return nil, fmt.Errorf("could not list %ss of %s %s: %w", vcfatypes.LabelProjectRoleBinding, vcfatypes.LabelProject, projectName, err)
 	}
-	// The backend can list the binding of a group twice under the same name, once for each form
-	// of the subject name (`devs` and `devs@`), so only the first one is kept.
-	seen := make(map[string]bool, len(list.Items))
-	bindings := make([]vcfatypes.ProjectRoleBinding, 0, len(list.Items))
-	for _, b := range list.Items {
-		if !seen[b.Name] {
-			seen[b.Name] = true
+	return dedupeBindings(list.Items, expectedRoles), nil
+}
+
+// expectedRoles returns the role of each member keyed by its role binding name, to choose between
+// repeated listings of a binding.
+func expectedRoles(members []projectMemberModel) map[string]string {
+	roles := make(map[string]string, len(members))
+	for _, m := range members {
+		roles[memberBindingName(m)] = m.Role.ValueString()
+	}
+	return roles
+}
+
+// dedupeBindings drops the repeated listings of a role binding. The backend can list the binding
+// of a group twice under the same name, once for each form of the subject name (`devs` and
+// `devs@`), and only one of them is updated by a role change: which one depends on the backend
+// version. The copy whose role is the expected one wins, as it is the one that was updated; when
+// none or both match, the copy without the trailing `@` wins.
+func dedupeBindings(items []vcfatypes.ProjectRoleBinding, expectedRoles map[string]string) []vcfatypes.ProjectRoleBinding {
+	hasAt := func(b vcfatypes.ProjectRoleBinding) bool {
+		return len(b.Subjects) > 0 && strings.HasSuffix(b.Subjects[0].Name, "@")
+	}
+	preferred := func(candidate, current vcfatypes.ProjectRoleBinding) bool {
+		if want, ok := expectedRoles[current.Name]; ok {
+			candidateMatches, currentMatches := candidate.RoleRef.Name == want, current.RoleRef.Name == want
+			if candidateMatches != currentMatches {
+				return candidateMatches
+			}
+		}
+		return hasAt(current) && !hasAt(candidate)
+	}
+
+	index := make(map[string]int, len(items))
+	bindings := make([]vcfatypes.ProjectRoleBinding, 0, len(items))
+	for _, b := range items {
+		i, seen := index[b.Name]
+		if !seen {
+			index[b.Name] = len(bindings)
 			bindings = append(bindings, b)
+		} else if preferred(b, bindings[i]) {
+			bindings[i] = b
 		}
 	}
-	return bindings, nil
+	return bindings
+}
+
+// shadowGroupBindingName returns the name that reaches the second copy of the binding of a group.
+// Depending on the backend version, a delete or an update of `cci:group:devs` only reaches one of
+// the two principals the backend keeps for the group (`devs` and `devs@`), and `cci:group:devs@`
+// reaches the other one, or none. The call that does not apply to the backend answers with a not
+// found error. Groups with a domain have a single principal.
+func shadowGroupBindingName(bindingName string) (string, bool) {
+	if !strings.HasPrefix(bindingName, "cci:group:") || strings.Count(bindingName, ":") != 2 || strings.HasSuffix(bindingName, "@") {
+		return "", false
+	}
+	return bindingName + "@", true
 }
 
 // reconcileMembers makes the role bindings of the Project match the planned members, then
@@ -292,7 +338,7 @@ func reconcileMembers(ctx context.Context, kubernetesClient *kubernetes.Client, 
 		return
 	}
 
-	live, err := listProjectRoleBindings(ctx, kubernetesClient, name)
+	live, err := listProjectRoleBindings(ctx, kubernetesClient, name, nil)
 	if err != nil {
 		diags.AddError(fmt.Sprintf("error %s %s %s", operation, vcfatypes.LabelProject, name), err.Error())
 		return
@@ -307,10 +353,24 @@ func reconcileMembers(ctx context.Context, kubernetesClient *kubernetes.Client, 
 		if err := kubernetesClient.DeleteNamespaceScopedResource(ctx, name, bindingName, gvr, false); err != nil && !apierrors.IsNotFound(err) {
 			errs = append(errs, err)
 		}
+		if shadow, ok := shadowGroupBindingName(bindingName); ok {
+			if err := kubernetesClient.DeleteNamespaceScopedResource(ctx, name, shadow, gvr, false); err != nil && !apierrors.IsNotFound(err) {
+				errs = append(errs, err)
+			}
+		}
 	}
 	for _, b := range toUpdate {
 		var updated vcfatypes.ProjectRoleBinding
 		errs = append(errs, kubernetesClient.UpdateNamespaceScopedResource(ctx, gvr, name, &b, &updated, false))
+		if shadow, ok := shadowGroupBindingName(b.Name); ok {
+			// The backend requires the name to match the subject, so the subject gets one more `@`.
+			shadowBinding := b
+			shadowBinding.Name = shadow
+			shadowBinding.Subjects = []vcfatypes.ProjectRoleBindingSubject{{Kind: b.Subjects[0].Kind, Name: b.Subjects[0].Name + "@"}}
+			if err := kubernetesClient.UpdateNamespaceScopedResource(ctx, gvr, name, &shadowBinding, &updated, false); err != nil && !apierrors.IsNotFound(err) {
+				errs = append(errs, err)
+			}
+		}
 	}
 	for _, b := range toCreate {
 		var created vcfatypes.ProjectRoleBinding
@@ -320,7 +380,7 @@ func reconcileMembers(ctx context.Context, kubernetesClient *kubernetes.Client, 
 		diags.AddError(fmt.Sprintf("error %s members of %s %s", operation, vcfatypes.LabelProject, name), err.Error())
 	}
 
-	refreshed, err := listProjectRoleBindings(ctx, kubernetesClient, name)
+	refreshed, err := listProjectRoleBindings(ctx, kubernetesClient, name, expectedRoles(planned))
 	if err != nil {
 		diags.AddError(fmt.Sprintf("error %s %s %s", operation, vcfatypes.LabelProject, name), err.Error())
 		return
