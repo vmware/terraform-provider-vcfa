@@ -83,7 +83,7 @@ func (d *vcfaProjectDataSource) Read(ctx context.Context, req datasource.ReadReq
 		return
 	}
 
-	bindings, err := listProjectRoleBindings(ctx, kubernetesClient, name)
+	bindings, err := listProjectRoleBindings(ctx, kubernetesClient, name, nil)
 	if err != nil {
 		resp.Diagnostics.AddError(fmt.Sprintf("error reading %s %s", vcfatypes.LabelProject, name), err.Error())
 		return

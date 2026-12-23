@@ -244,3 +244,54 @@ func TestValidateConfigDuplicateMembers(t *testing.T) {
 		})
 	}
 }
+
+func TestDedupeBindings(t *testing.T) {
+	binding := func(subject, role string) vcfatypes.ProjectRoleBinding {
+		b := vcfatypes.NewProjectRoleBinding("p", vcfatypes.ProjectRoleBindingSubjectKindGroup, "devs", role)
+		b.Subjects[0].Name = subject
+		return b
+	}
+	tests := []struct {
+		name     string
+		expected map[string]string
+		plain    string // role of the copy without the trailing @
+		suffixed string // role of the copy with it
+		want     string
+	}{
+		{"no expectation prefers the plain copy", nil, "edit", "view", "edit"},
+		{"expected role matches the plain copy", map[string]string{"cci:group:devs": "edit"}, "edit", "view", "edit"},
+		{"expected role matches the suffixed copy", map[string]string{"cci:group:devs": "edit"}, "view", "edit", "edit"},
+		{"neither matches prefers the plain copy", map[string]string{"cci:group:devs": "admin"}, "edit", "view", "edit"},
+		{"both match prefers the plain copy", map[string]string{"cci:group:devs": "view"}, "view", "view", "view"},
+	}
+	for _, tt := range tests {
+		for _, suffixedFirst := range []bool{true, false} {
+			items := []vcfatypes.ProjectRoleBinding{binding("devs", tt.plain), binding("devs@", tt.suffixed)}
+			if suffixedFirst {
+				items[0], items[1] = items[1], items[0]
+			}
+			got := dedupeBindings(items, tt.expected)
+			if len(got) != 1 || got[0].RoleRef.Name != tt.want {
+				t.Errorf("%s (suffixed first: %v): got %v, want role %s", tt.name, suffixedFirst, got, tt.want)
+			}
+		}
+	}
+}
+
+func TestShadowGroupBindingName(t *testing.T) {
+	tests := map[string]struct {
+		name string
+		ok   bool
+	}{
+		"cci:group:devs":        {"cci:group:devs@", true},
+		"cci:group:devs@":       {"", false},
+		"cci:group:corp.com:ab": {"", false},
+		"cci:user:alice":        {"", false},
+	}
+	for in, want := range tests {
+		got, ok := shadowGroupBindingName(in)
+		if got != want.name || ok != want.ok {
+			t.Errorf("shadowGroupBindingName(%q) = %q, %v; want %q, %v", in, got, ok, want.name, want.ok)
+		}
+	}
+}
