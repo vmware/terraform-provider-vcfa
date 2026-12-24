@@ -1,0 +1,2 @@
+- **New Resource:** `vcfa_ip_block` to manage an IP Block [GH-311]
+- **New Data Source:** `vcfa_ip_block` to read an IP Block [GH-311]
