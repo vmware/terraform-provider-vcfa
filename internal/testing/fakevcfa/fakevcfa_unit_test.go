@@ -285,5 +285,36 @@ func TestRegistryRules(t *testing.T) {
 		if _, ok := fakevcfa.Lookup(id); !ok {
 			t.Errorf("PR 1 behaviour %s missing from the registry", id)
 		}
+	} // PR 2: the IDs of spec/pr-2-postgres-policy.md section 4, with their evidence.
+	for id, evidence := range map[string]fakevcfa.Evidence{
+		fakevcfa.BehaviourDSMServed: fakevcfa.Proposed, fakevcfa.BehaviourDSMAPIToken: fakevcfa.Proposed,
+		fakevcfa.BehaviourDSMBindingPath: fakevcfa.Proposed, fakevcfa.BehaviourDSMBindingSeed: fakevcfa.Documented,
+		fakevcfa.BehaviourDSMBindingStatus: fakevcfa.Scenario, fakevcfa.BehaviourDSMBindingUnreadable: fakevcfa.Scenario,
+		fakevcfa.BehaviourDSMNotServed: fakevcfa.Scenario, fakevcfa.BehaviourDSMPostgresServiceType: fakevcfa.Proposed,
+	} {
+		if b, ok := fakevcfa.Lookup(id); !ok || b.Evidence != evidence {
+			t.Errorf("PR 2 behaviour %s: registered %t with evidence %q, want %q", id, ok, b.Evidence, evidence)
+		}
+	}
+}
+
+func TestSeededPolicyBinding(t *testing.T) {
+	s := fakevcfa.New(t)
+	other := "second-ns"
+	s.SeedSupervisorNamespace(fakevcfa.DefaultProject, other)
+	for _, ns := range []string{fakevcfa.DefaultSupervisorNamespace, other} {
+		obj := s.Get(fakevcfa.DataServicePolicyBindingsGVR, ns, fakevcfa.PolicyBindingName)
+		if obj == nil {
+			t.Fatalf("no policy binding in %s", ns)
+		}
+		entries, _, _ := unstructured.NestedSlice(obj.Object, "status", "dataServiceVersions")
+		if len(entries) == 0 {
+			t.Errorf("binding in %s lists no versions", ns)
+		}
+	}
+	s.SetPolicyBindingStatus(other, fakevcfa.PolicyStatusEmptyLists())
+	got, _, _ := unstructured.NestedSlice(s.Get(fakevcfa.DataServicePolicyBindingsGVR, other, fakevcfa.PolicyBindingName).Object, "status", "aggregatePostgresPolicy", "allowedReplicas")
+	if got == nil || len(got) != 0 {
+		t.Errorf("fixture not applied: allowedReplicas = %#v", got)
 	}
 }

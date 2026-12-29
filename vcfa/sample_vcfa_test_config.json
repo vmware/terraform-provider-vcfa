@@ -44,6 +44,11 @@
     "imageDisplayName": "ubuntu-24.04",
     "storageClass": "vsan-default-storage-policy"
 },
+"dsm": {
+    "//": "existing Supervisor Namespace, in a region with Data Services Manager enabled, used by the PostgreSQL acceptance tests (tag dsm)",
+    "project": "my-project",
+    "namespace": "my-dsm-supervisor-namespace"
+},
 "vks": {
     "//": "configuration used by VKS acceptance tests",
     "clusterClassName": "tanzukubernetescluster",

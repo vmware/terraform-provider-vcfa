@@ -20,6 +20,7 @@ import (
 	"github.com/vmware/terraform-provider-vcfa/internal/provider/namespacesubnets"
 	"github.com/vmware/terraform-provider-vcfa/internal/provider/orgexternalgroup"
 	"github.com/vmware/terraform-provider-vcfa/internal/provider/orgexternaluser"
+	"github.com/vmware/terraform-provider-vcfa/internal/provider/postgrespolicy"
 	"github.com/vmware/terraform-provider-vcfa/internal/provider/project"
 	"github.com/vmware/terraform-provider-vcfa/internal/provider/secret"
 	"github.com/vmware/terraform-provider-vcfa/internal/provider/supervisornamespaceclass"
@@ -190,6 +191,7 @@ func (p *VcfaFrameworkProvider) DataSources(_ context.Context) []func() datasour
 		virtualmachineimage.NewVcfaVirtualMachineImageDataSource,           // 1.3
 		namespacesubnets.NewVcfaNamespaceSubnetsDataSource,                 // 1.3
 		virtualmachine.NewVcfaVirtualMachineDataSource,                     // 1.3
+		postgrespolicy.NewVcfaPostgresPolicyDataSource,                     // 1.3
 	}
 }
 

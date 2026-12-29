@@ -56,6 +56,8 @@ type Request struct {
 	// SupervisorNamespace is the Supervisor namespace whose endpoint received the request, or
 	// empty for CCI.
 	SupervisorNamespace string
+	// APIToken is true when the request's token was exchanged from an API token.
+	APIToken bool
 }
 
 // parseKubernetesPath splits a Kubernetes API path (/api/v1/... or /apis/<group>/<version>/...)
@@ -125,7 +127,7 @@ func (s *Server) serveKubernetes(w http.ResponseWriter, r *http.Request, ep endp
 		writeStatus(w, apierrors.NewMethodNotSupported(gvr.GroupResource(), r.Method))
 		return
 	}
-	req := Request{Verb: verb, Resource: gvr, Namespace: namespace, Name: name, SupervisorNamespace: ep.supervisorNamespace}
+	req := Request{Verb: verb, Resource: gvr, Namespace: namespace, Name: name, SupervisorNamespace: ep.supervisorNamespace, APIToken: s.auth.issuedForAPIToken(r)}
 
 	kind, served := s.store.kind(gvr)
 	if !served || s.notServed(req) {

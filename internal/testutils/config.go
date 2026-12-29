@@ -81,6 +81,12 @@ type TestConfig struct {
 		ImageDisplayName string `json:"imageDisplayName"`
 		StorageClass     string `json:"storageClass"`
 	} `json:"vm"`
+	// Dsm is the existing Supervisor Namespace, in a region with Data Services Manager enabled,
+	// that the PostgreSQL acceptance tests use. They run as a Tenant.
+	Dsm struct {
+		Project   string `json:"project"`
+		Namespace string `json:"namespace"`
+	} `json:"dsm"`
 	Tm struct {
 		Org             string   `json:"org"`
 		CreateRegion    bool     `json:"createRegion"`

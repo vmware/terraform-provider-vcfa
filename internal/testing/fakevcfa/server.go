@@ -60,6 +60,8 @@ type Server struct {
 	hooks   *hookSet
 	enabled map[string]bool
 	log     []string
+	// forbiddenBindings holds the Supervisor namespaces whose policy binding answers 403.
+	forbiddenBindings map[string]bool
 }
 
 // Option configures a Server before it starts.

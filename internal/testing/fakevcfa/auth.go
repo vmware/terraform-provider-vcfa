@@ -29,10 +29,12 @@ type authState struct {
 	expireAfter int
 	// rejectAll makes the Kubernetes endpoints reject every token, including later ones.
 	rejectAll bool
+	// fromAPIToken holds the access tokens issued by the API-token exchange.
+	fromAPIToken map[string]bool
 }
 
 func newAuthState(s *Server) *authState {
-	return &authState{s: s, signingKey: []byte(randomHex(32)), valid: map[string]bool{}}
+	return &authState{s: s, signingKey: []byte(randomHex(32)), valid: map[string]bool{}, fromAPIToken: map[string]bool{}}
 }
 
 // issueToken returns a new session JWT. Upstream's Kubernetes client reads only the
@@ -180,8 +182,12 @@ func (s *Server) serveTokenExchange(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusBadRequest, map[string]any{"error": "invalid_grant"})
 		return
 	}
+	accessToken := s.auth.issueToken(s.User)
+	s.mu.Lock()
+	s.auth.fromAPIToken[accessToken] = true
+	s.mu.Unlock()
 	writeJSON(w, http.StatusOK, map[string]any{
-		"access_token":  s.auth.issueToken(s.User),
+		"access_token":  accessToken,
 		"token_type":    "Bearer",
 		"expires_in":    3600,
 		"refresh_token": s.APIToken,
@@ -236,4 +242,12 @@ func (s *Server) AcceptTokensAgain() {
 	defer s.mu.Unlock()
 	s.auth.rejectAll = false
 	s.auth.expireAfter = 0
+}
+
+// issuedForAPIToken reports whether the request's token was issued by the API-token exchange.
+func (a *authState) issuedForAPIToken(r *http.Request) bool {
+	token := bearerToken(r)
+	a.s.mu.Lock()
+	defer a.s.mu.Unlock()
+	return a.fromAPIToken[token]
 }

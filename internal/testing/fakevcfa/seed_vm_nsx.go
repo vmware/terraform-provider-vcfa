@@ -99,8 +99,8 @@ func markUsed(id string) func(s *Server, req Request) *apierrors.StatusError {
 }
 
 // seedSupervisorNamespaceContents seeds what every Supervisor namespace has: a VM class, a
-// namespace VM image, the default SubnetSets and a shared Subnet. The cluster-wide VM image is
-// seeded once per Server.
+// namespace VM image, the default SubnetSets, a shared Subnet and the DSM policy binding. The
+// cluster-wide VM image is seeded once per Server.
 func (s *Server) seedSupervisorNamespaceContents(supervisorNamespace string) {
 	s.SeedVirtualMachineClass(supervisorNamespace, SeedVMClass, 2, "4Gi")
 	s.SeedVirtualMachineImage(supervisorNamespace, SeedNamespaceImage, SeedNamespaceImageName)
@@ -110,6 +110,7 @@ func (s *Server) seedSupervisorNamespaceContents(supervisorNamespace string) {
 	s.SeedSubnetSet(supervisorNamespace, SeedVMSubnetSet, "Private", "10.244.0.0/28")
 	s.SeedSubnetSet(supervisorNamespace, SeedPodSubnetSet, "Private", "10.244.0.16/28")
 	s.SeedSubnet(supervisorNamespace, SeedSharedSubnet, "Public", true, "192.168.100.0/24")
+	s.SeedPolicyBinding(supervisorNamespace, PolicyStatusSeed())
 }
 
 // SeedVirtualMachineClass seeds a VirtualMachineClass. The shape is vm-operator v1alpha5's
