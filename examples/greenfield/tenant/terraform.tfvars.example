@@ -11,14 +11,14 @@ org         = "tf-example-org"
 region_name = "tf-example-region"
 
 # ---------------------------------------------------
-# Variables from: 02-content_libraries.tf
+# Variables from: 04-content_libraries.tf
 # ---------------------------------------------------
 
 # Pick one assigned to the Region above
 storage_class = "vSAN Storage Policy"
 
 # ---------------------------------------------------
-# Variables from: 03-supervisor_namespaces.tf
+# Variables from: 06-supervisor_namespaces.tf
 # ---------------------------------------------------
 
 # An available zone from the Supervisor

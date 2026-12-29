@@ -4,7 +4,7 @@ terraform {
   required_providers {
     vcfa = {
       source  = "vmware/vcfa"
-      version = "~> 1.1.0"
+      version = "~> 1.3.0"
     }
   }
 }
@@ -23,5 +23,12 @@ data "vcfa_org" "system" {
   name = "System"
 }
 
-# https://registry.terraform.io/providers/vmware/vcfa/latest/docs/data-sources/kubeconfig
-data "vcfa_kubeconfig" "example" {}
+# https://registry.terraform.io/providers/vmware/vcfa/latest/docs/data-sources/version
+data "vcfa_version" "example" {
+  condition         = ">= 9.1"
+  fail_if_not_match = false
+}
+
+output "vcfa_version" {
+  value = data.vcfa_version.example.version
+}

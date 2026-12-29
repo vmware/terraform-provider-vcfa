@@ -53,12 +53,12 @@ data "vcfa_version" "not_90" {
 # Output the version and API version of VCFA
 data "vcfa_version" "version" {}
 
-output "tenant_manager_version" {
-  value = data.vcfa_version.version.tm_version
+output "vcfa_version" {
+  value = data.vcfa_version.version.version
 }
 
-output "tenant_manager_api_version" {
-  value = data.vcfa_version.version.tm_api_version
+output "vcfa_api_version" {
+  value = data.vcfa_version.version.api_version
 }
 ```
 
@@ -73,5 +73,5 @@ The following arguments are supported:
 ## Attribute Reference
 
 - `matches_condition` - It is `true` if the VCFA version matches the constraint set in `condition`
-- `tm_version` - The VCFA version
-- `tm_api_version` - The maximum supported VCFA API version
+- `version` - The VCFA version
+- `api_version` - The maximum supported VCFA API version

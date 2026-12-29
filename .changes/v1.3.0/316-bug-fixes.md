@@ -1,0 +1,1 @@
+- Fix the `vcfa_version` data source documentation, which referred to the non-existent `tm_version` and `tm_api_version` attributes instead of `version` and `api_version` [GH-316]

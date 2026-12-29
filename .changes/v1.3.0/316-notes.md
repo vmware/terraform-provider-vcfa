@@ -1,0 +1,1 @@
+- Update the provider and tenant examples with the resources and data sources added in v1.2.0 and v1.3.0, and fix their dependencies and ordering [GH-316]

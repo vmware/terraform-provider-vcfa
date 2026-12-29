@@ -16,3 +16,9 @@ resource "vcfa_content_library" "example" {
     values(data.vcfa_storage_class.example)[0].id
   ]
 }
+
+# https://registry.terraform.io/providers/vmware/vcfa/latest/docs/data-sources/content_library
+data "vcfa_content_library" "example" {
+  org_id = data.vcfa_org.system.id
+  name   = vcfa_content_library.example.name
+}
