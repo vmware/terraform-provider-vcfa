@@ -62,6 +62,8 @@ type Server struct {
 	log     []string
 	// forbiddenBindings holds the Supervisor namespaces whose policy binding answers 403.
 	forbiddenBindings map[string]bool
+	// dsmAPITokenRequests counts DSM requests whose token came from the API-token exchange.
+	dsmAPITokenRequests int
 }
 
 // Option configures a Server before it starts.

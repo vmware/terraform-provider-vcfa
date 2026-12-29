@@ -148,6 +148,20 @@ func TestInfrastructurePolicies(t *testing.T) {
 			t.Errorf("infrastructure_policies = %+v, want %+v", got, want)
 		}
 	})
+	t.Run("cpu and memory as JSON integers", func(t *testing.T) {
+		status := map[string]any{"infrastructurePolicies": []any{map[string]any{
+			"name": "p", "vmClasses": []any{map[string]any{"name": "c", "requests": map[string]any{"cpu": int64(4), "memory": int64(32)}}},
+		}}}
+		if got := translated(t, status).InfrastructurePolicies[0].VMClasses[0]; got.CPU != 4 || got.MemoryGiB != 32 {
+			t.Errorf("vm class = %+v, want cpu 4, memory_gib 32", got)
+		}
+	})
+	t.Run("zone count zero is kept", func(t *testing.T) {
+		status := map[string]any{"infrastructurePolicies": []any{map[string]any{"name": "p", "zoneCount": int64(0)}}}
+		if got := translated(t, status).InfrastructurePolicies[0].ZoneCount; got == nil || *got != 0 {
+			t.Errorf("zone_count = %v, want 0", got)
+		}
+	})
 	t.Run("zone count absent is null", func(t *testing.T) {
 		status := map[string]any{"infrastructurePolicies": []any{map[string]any{"name": "p"}}}
 		if got := translated(t, status).InfrastructurePolicies[0].ZoneCount; got != nil {
@@ -201,6 +215,23 @@ func TestStates(t *testing.T) {
 			}
 		})
 	}
+	// The two lists are read from different fields: a policy may require one and forbid the other.
+	t.Run("backups and maintenance window differ", func(t *testing.T) {
+		p := translated(t, pgPolicy(map[string]any{
+			"backupConfig": map[string]any{"allowedStates": []any{"on"}},
+			"common":       map[string]any{"allowedMaintenanceWindowStates": []any{"off"}},
+		}))
+		if p.Backups != stateRequired || p.MaintenanceWindow != stateForbidden {
+			t.Errorf("backups = %q, maintenance_window = %q, want required, forbidden", p.Backups, p.MaintenanceWindow)
+		}
+		p = translated(t, pgPolicy(map[string]any{
+			"backupConfig": map[string]any{"allowedStates": []any{}},
+			"common":       map[string]any{"allowedMaintenanceWindowStates": []any{"*"}},
+		}))
+		if p.Backups != stateNotPermitted || p.MaintenanceWindow != stateOptional {
+			t.Errorf("backups = %q, maintenance_window = %q, want not_permitted, optional", p.Backups, p.MaintenanceWindow)
+		}
+	})
 	t.Run("no backupConfig", func(t *testing.T) {
 		if got := translated(t, pgPolicy(map[string]any{})).Backups; got != stateOptional {
 			t.Errorf("backups = %q, want optional", got)
@@ -308,6 +339,9 @@ func TestConversionErrors(t *testing.T) {
 		"cpu not an integer":    {class("2.5", "8"), "Infrastructure policy `p`, VM class `c`: `cpu` is `2.5`, expected an integer."},
 		"cpu a quantity":        {class("500m", "8"), "Infrastructure policy `p`, VM class `c`: `cpu` is `500m`, expected an integer."},
 		"cpu empty":             {class("", "8"), "Infrastructure policy `p`, VM class `c`: `cpu` is ``, expected an integer."},
+		"cpu absent":            {class(nil, "8"), "Infrastructure policy `p`, VM class `c`: `cpu` is ``, expected an integer."},
+		"cpu a fraction number": {class(2.5, "8"), "Infrastructure policy `p`, VM class `c`: `cpu` is `2.5`, expected an integer."},
+		"memory a bool":         {class("2", true), "Infrastructure policy `p`, VM class `c`: `memory` is `true`, expected an integer."},
 		"memory with a unit":    {class("2", "8Gi"), "Infrastructure policy `p`, VM class `c`: `memory` is `8Gi`, expected an integer."},
 		"zoneCount as a string": {map[string]any{"infrastructurePolicies": []any{map[string]any{"name": "p", "zoneCount": "3"}}}, "Infrastructure policy `p`: `zoneCount` is `3`, expected an integer."},
 		"zoneCount fractional":  {map[string]any{"infrastructurePolicies": []any{map[string]any{"name": "p", "zoneCount": 1.5}}}, "Infrastructure policy `p`: `zoneCount` is `1.5`, expected an integer."},

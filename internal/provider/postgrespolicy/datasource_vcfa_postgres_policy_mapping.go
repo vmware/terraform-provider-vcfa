@@ -212,13 +212,22 @@ func infrastructurePolicies(all []vcfatypes.InfrastructurePolicyBinding, allowed
 	return out, nil
 }
 
-// integerString parses a VM class request, documented as an integer string such as "2".
-func integerString(value, policyName, className, field string) (int64, error) {
-	n, err := strconv.ParseInt(strings.TrimSpace(value), 10, 64)
-	if err != nil {
-		return 0, conversionError(fmt.Sprintf("Infrastructure policy `%s`, VM class `%s`: `%s` is `%s`, expected an integer.", policyName, className, field, value))
+// integerString parses a VM class request, documented as an integer string such as "2". A JSON
+// integer is accepted too; anything else fails with an error naming the field.
+func integerString(value any, policyName, className, field string) (int64, error) {
+	switch v := value.(type) {
+	case string:
+		if n, err := strconv.ParseInt(strings.TrimSpace(v), 10, 64); err == nil {
+			return n, nil
+		}
+	case int64:
+		return v, nil
 	}
-	return n, nil
+	shown := ""
+	if value != nil {
+		shown = fmt.Sprint(value)
+	}
+	return 0, conversionError(fmt.Sprintf("Infrastructure policy `%s`, VM class `%s`: `%s` is `%s`, expected an integer.", policyName, className, field, shown))
 }
 
 // integerBound converts an optional integer field. Nil is null; anything but an integer fails.
@@ -229,7 +238,7 @@ func integerBound(value any, field string) (*int64, error) {
 	case int64:
 		return &v, nil
 	case float64:
-		if v == math.Trunc(v) && math.Abs(v) <= math.MaxInt64 {
+		if v == math.Trunc(v) && math.Abs(v) < math.MaxInt64 {
 			n := int64(v)
 			return &n, nil
 		}

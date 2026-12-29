@@ -125,10 +125,11 @@ type VMClassInfo struct {
 }
 
 // VMClassResources holds a VM class's requests. Both are documented as integer strings: cpu in
-// vCPUs, memory in GiB.
+// vCPUs, memory in GiB. They are untyped so that the Terraform provider can check them itself and
+// name the field when a value is not an integer.
 type VMClassResources struct {
-	CPU    string `json:"cpu,omitempty"`
-	Memory string `json:"memory,omitempty"`
+	CPU    any `json:"cpu,omitempty"`
+	Memory any `json:"memory,omitempty"`
 }
 
 // GetDataServicePolicyBindingGVR returns the GroupVersionResource of DataServicePolicyBinding.

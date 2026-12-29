@@ -17,6 +17,7 @@ import (
 
 	"github.com/vmware/terraform-provider-vcfa/internal/testutils"
 	"github.com/vmware/terraform-provider-vcfa/internal/testutils/providertest"
+	"github.com/vmware/terraform-provider-vcfa/vcfa"
 )
 
 // TestAccVcfaPostgresPolicy reads the Effective policy for PostgreSQL clusters in the Supervisor
@@ -41,7 +42,7 @@ func TestAccVcfaPostgresPolicy(t *testing.T) {
 		Steps: []resource.TestStep{{
 			Config: configText,
 			Check: resource.ComposeTestCheckFunc(
-				resource.TestCheckResourceAttr(ds, "id", params["Project"].(string)+"."+params["Namespace"].(string)),
+				resource.TestCheckResourceAttr(ds, "id", params["Project"].(string)+vcfa.ImportSeparator+params["Namespace"].(string)),
 				resource.TestCheckResourceAttrSet(ds, "versions.#"),
 				resource.TestCheckResourceAttrSet(ds, "allowed_version_prefixes.#"),
 				resource.TestCheckResourceAttrSet(ds, "infrastructure_policies.#"),

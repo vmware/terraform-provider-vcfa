@@ -55,6 +55,9 @@ func init() {
 				s.use(BehaviourDSMServed)
 				if req.APIToken {
 					s.use(BehaviourDSMAPIToken)
+					s.mu.Lock()
+					s.dsmAPITokenRequests++
+					s.mu.Unlock()
 				}
 				if req.Verb == VerbGet && req.Name == PolicyBindingName && req.Namespace == req.SupervisorNamespace {
 					s.use(BehaviourDSMBindingPath)
@@ -79,7 +82,8 @@ func init() {
 }
 
 // SeedPolicyBinding seeds the binding of a Supervisor namespace with the given status. The binding
-// lives in the Supervisor namespace of the same name (proposed, lab check 25).
+// lives in the Supervisor namespace of the same name (proposed, lab check 25). Numbers in the status
+// must be int64 or float64, as JSON decoding gives them.
 func (s *Server) SeedPolicyBinding(supervisorNamespace string, status map[string]any) *unstructured.Unstructured {
 	return s.Seed(DataServicePolicyBindingsGVR, &unstructured.Unstructured{Object: map[string]any{
 		"apiVersion": DataServicePolicyBindingsGVR.GroupVersion().String(),
@@ -104,6 +108,9 @@ func (s *Server) SetPolicyBindingStatus(supervisorNamespace string, status map[s
 	s.Enable(BehaviourDSMBindingStatus)
 	obj.Object["status"] = status
 	annotations := obj.GetAnnotations()
+	if annotations == nil {
+		annotations = map[string]string{}
+	}
 	annotations[fixtureAnnotation] = "true"
 	obj.SetAnnotations(annotations)
 	obj.SetResourceVersion(s.store.nextResourceVersion())
@@ -135,4 +142,12 @@ func (s *Server) bindingForbidden(supervisorNamespace string) bool {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	return s.forbiddenBindings[supervisorNamespace]
+}
+
+// DSMRequestsWithAPIToken returns how many DSM requests carried a token from the API-token
+// exchange (dsm.api-token).
+func (s *Server) DSMRequestsWithAPIToken() int {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.dsmAPITokenRequests
 }

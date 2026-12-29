@@ -285,7 +285,8 @@ func TestRegistryRules(t *testing.T) {
 		if _, ok := fakevcfa.Lookup(id); !ok {
 			t.Errorf("PR 1 behaviour %s missing from the registry", id)
 		}
-	} // PR 2: the IDs of spec/pr-2-postgres-policy.md section 4, with their evidence.
+	}
+	// PR 2: the IDs of spec/pr-2-postgres-policy.md section 4, with their evidence.
 	for id, evidence := range map[string]fakevcfa.Evidence{
 		fakevcfa.BehaviourDSMServed: fakevcfa.Proposed, fakevcfa.BehaviourDSMAPIToken: fakevcfa.Proposed,
 		fakevcfa.BehaviourDSMBindingPath: fakevcfa.Proposed, fakevcfa.BehaviourDSMBindingSeed: fakevcfa.Documented,

@@ -97,7 +97,12 @@ var seededChecks = resource.ComposeAggregateTestCheckFunc(
 		"infrastructure_policies.0.vm_classes.0.cpu", "2",
 		"infrastructure_policies.0.vm_classes.0.memory_gib", "8",
 		"infrastructure_policies.1.name", fakevcfa.SeedInfrastructurePolicyB,
+		"infrastructure_policies.1.status", "Ready",
 		"infrastructure_policies.1.zone_count", "3",
+		"infrastructure_policies.1.storage_policies.#", "1",
+		"infrastructure_policies.1.storage_policies.0", fakevcfa.SeedStoragePolicy,
+		"infrastructure_policies.1.vm_classes.#", "1",
+		"infrastructure_policies.1.vm_classes.0.name", fakevcfa.SeedDSMVMClass,
 		"infrastructure_policies.1.vm_classes.0.cpu", "4",
 		"infrastructure_policies.1.vm_classes.0.memory_gib", "16",
 		"allowed_replicas.#", "2",
@@ -135,6 +140,9 @@ func TestPostgresPolicyWithAPIToken(t *testing.T) {
 		ProtoV6ProviderFactories: mocktest.ProviderFactories(),
 		Steps:                    []resource.TestStep{{Config: policyConfig(s.ProviderConfigAPIToken()), Check: seededChecks}},
 	})
+	if got := s.DSMRequestsWithAPIToken(); got == 0 {
+		t.Errorf("no DSM request carried a token from the API-token exchange")
+	}
 }
 
 func TestPostgresPolicyNotReadable(t *testing.T) {
@@ -161,6 +169,17 @@ func TestPostgresPolicyRetries429(t *testing.T) {
 		ProtoV6ProviderFactories: mocktest.ProviderFactories(),
 		Steps:                    []resource.TestStep{{Config: policyConfig(s.ProviderConfig()), Check: seededChecks}},
 	})
+	// The first GET got the 429, so the read succeeded only on a retry. Every refresh that follows
+	// adds one GET, so there is at least one more than the number of reads without a retry.
+	gets := 0
+	for _, r := range s.Requests() {
+		if strings.HasPrefix(r, "GET ") && strings.HasSuffix(r, "/dataservicepolicybindings/binding") {
+			gets++
+		}
+	}
+	if gets < 2 {
+		t.Errorf("binding GETs = %d, want a retry after the 429", gets)
+	}
 }
 
 func TestPostgresPolicyDSMNotServed(t *testing.T) {
