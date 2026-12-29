@@ -33,9 +33,9 @@ resource "vcfa_supervisor_namespace_class" "small" {
   zones = [
     {
       name               = "zone-1"
-      cpu_limit          = "20"
+      cpu_limit          = "20G"
       memory_limit       = "128Gi"
-      cpu_reservation    = "8"
+      cpu_reservation    = "8G"
       memory_reservation = "64Gi"
 
       vm_class_reservations = [
@@ -60,7 +60,7 @@ The following arguments are supported:
   - `name` - (Required) Name of the content source.
   - `type` - (Optional) Type of the content source. Only `ContentLibrary`, the default, is supported.
 - `default_limits` - (Optional) Default resource limits per zone. Exactly one of `default_limits` and `zones` is required:
-  - `cpu_limit`, `cpu_reservation` - (Required) CPU quantities, e.g. `10` or `5000m`.
+  - `cpu_limit`, `cpu_reservation` - (Required) CPU quantities, in the format `<number><unit>`, where `<unit>` can be `M` (MHz) or `G` (GHz), e.g. `5000M` or `10G`. A number without unit is in MHz.
   - `memory_limit`, `memory_reservation` - (Required) Memory quantities, e.g. `64Gi`.
 - `zones` - (Optional) Zones with their own limits. Exactly one of `default_limits` and `zones` is required:
   - `name` - (Required) Name of the zone, or `*` for all of them.
