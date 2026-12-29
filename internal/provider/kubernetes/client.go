@@ -46,6 +46,9 @@ type Client struct {
 	mainClientSet *kubernetes.Clientset
 	dynamicClient dynamic.Interface
 	warnings      *warningCollector
+	// tmClient is the VCF Automation client whose session token the requests carry. It is nil for
+	// a client built from a rest config only.
+	tmClient *vcfa.VCDClient
 }
 
 // NewClient builds a Client scoped to either a base CCI endpoint, or to a specific,
@@ -71,7 +74,7 @@ func NewClient(tmClient *vcfa.VCDClient, projectName string, supervisorNamespace
 		return nil, fmt.Errorf("error creating Kubernetes rest config: %w", err)
 	}
 
-	return newClientFromRestConfig(restConfig)
+	return newClientFromRestConfig(restConfig, tmClient)
 }
 
 func buildKubernetesRestConfig(tmClient *vcfa.VCDClient, clusterServer string, clusterName string, contextName string) (*rest.Config, error) {
@@ -94,9 +97,14 @@ func buildKubernetesRestConfig(tmClient *vcfa.VCDClient, clusterServer string, c
 	return restConfig, nil
 }
 
-func newClientFromRestConfig(restConfig *rest.Config) (*Client, error) {
+func newClientFromRestConfig(restConfig *rest.Config, tmClient *vcfa.VCDClient) (*Client, error) {
 	restConfig.WrapTransport = func(rt http.RoundTripper) http.RoundTripper {
-		return &kubernetesloggingRoundTripper{wrapped: rt}
+		rt = &kubernetesloggingRoundTripper{wrapped: rt}
+		if tmClient != nil {
+			// Send the current session token, so that a new login during a wait takes effect.
+			rt = &sessionTokenRoundTripper{wrapped: rt, tmClient: tmClient}
+		}
+		return rt
 	}
 
 	warnCollector := &warningCollector{}
@@ -112,7 +120,7 @@ func newClientFromRestConfig(restConfig *rest.Config) (*Client, error) {
 		return nil, fmt.Errorf("error creating Kubernetes dynamic client: %w", err)
 	}
 
-	return &Client{mainClientSet: mainClientSet, dynamicClient: dynamicClient, warnings: warnCollector}, nil
+	return &Client{mainClientSet: mainClientSet, dynamicClient: dynamicClient, warnings: warnCollector, tmClient: tmClient}, nil
 }
 
 func (k *Client) CreateClusterScopedResource(ctx context.Context, gvr schema.GroupVersionResource, payload any, outType any, dryRun bool) error {
@@ -463,4 +471,49 @@ func (k *Client) ReadSecret(ctx context.Context, namespace string, name string) 
 	}
 
 	return secret, nil
+}
+
+// CreateSecret creates a Secret in the namespace with the typed core v1 client.
+func (k *Client) CreateSecret(ctx context.Context, namespace string, secret *corev1.Secret) (*corev1.Secret, error) {
+	util.Logger.Printf("[K8S] Creating secret %s/%s", namespace, secret.Name)
+
+	created, err := k.mainClientSet.CoreV1().Secrets(namespace).Create(
+		ctx,
+		secret,
+		metav1.CreateOptions{FieldManager: defaultFieldManager},
+	)
+	if err != nil {
+		return nil, fmt.Errorf("error creating secret %s/%s: %w", namespace, secret.Name, err)
+	}
+
+	return created, nil
+}
+
+// PatchSecret applies a JSON merge patch to a Secret with the typed core v1 client.
+func (k *Client) PatchSecret(ctx context.Context, namespace, name string, patchData []byte) (*corev1.Secret, error) {
+	util.Logger.Printf("[K8S] Patching secret %s/%s", namespace, name)
+
+	patched, err := k.mainClientSet.CoreV1().Secrets(namespace).Patch(
+		ctx,
+		name,
+		types.MergePatchType,
+		patchData,
+		metav1.PatchOptions{FieldManager: defaultFieldManager},
+	)
+	if err != nil {
+		return nil, fmt.Errorf("error patching secret %s/%s: %w", namespace, name, err)
+	}
+
+	return patched, nil
+}
+
+// DeleteSecret deletes a Secret with the typed core v1 client.
+func (k *Client) DeleteSecret(ctx context.Context, namespace, name string) error {
+	util.Logger.Printf("[K8S] Deleting secret %s/%s", namespace, name)
+
+	if err := k.mainClientSet.CoreV1().Secrets(namespace).Delete(ctx, name, metav1.DeleteOptions{}); err != nil {
+		return fmt.Errorf("error deleting secret %s/%s: %w", namespace, name, err)
+	}
+
+	return nil
 }

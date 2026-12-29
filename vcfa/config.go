@@ -49,6 +49,63 @@ type VCDClient struct {
 	SysOrg       string
 	Org          string // name of default Org
 	InsecureFlag bool
+
+	// LoginType says how the client logged in. It is set by Config.Client.
+	LoginType LoginType
+	// reauthenticate logs in again with the credentials of the first login. It is nil when the
+	// login cannot be repeated, as with a pre-issued token.
+	reauthenticate func() error
+}
+
+// LoginType is the way a VCDClient logged in to VCF Automation.
+type LoginType string
+
+const (
+	LoginUserPassword            LoginType = "user and password"
+	LoginApiToken                LoginType = "api_token"
+	LoginApiTokenFile            LoginType = "api_token_file"
+	LoginServiceAccountTokenFile LoginType = "service_account_token_file"
+	// LoginToken is a pre-issued bearer token, longer than 32 characters. It cannot be renewed.
+	LoginToken LoginType = "token"
+	// LoginLegacyToken is a pre-issued token of 32 characters or fewer, sent as
+	// X-Vcloud-Authorization. It is not a JWT.
+	LoginLegacyToken LoginType = "legacy token"
+)
+
+// RenewableLoginTypes names the login types after which the client can log in again.
+const RenewableLoginTypes = "user and password, api_token, api_token_file or service_account_token_file"
+
+// CanReauthenticate reports whether the client can log in again with the credentials of its first
+// login.
+func (cli *VCDClient) CanReauthenticate() bool {
+	return cli != nil && cli.reauthenticate != nil
+}
+
+// Reauthenticate logs in again with the credentials of the first login, replacing the session
+// token. It fails for a pre-issued token.
+func (cli *VCDClient) Reauthenticate() error {
+	if !cli.CanReauthenticate() {
+		return fmt.Errorf("a pre-issued token cannot be renewed: log in with %s to let the Terraform provider log in again", RenewableLoginTypes)
+	}
+	return cli.reauthenticate()
+}
+
+// loginTypeOf returns the login type ProviderAuthenticate uses for the given credentials. It
+// follows the order of ProviderAuthenticate.
+func loginTypeOf(token, apiToken, apiTokenFile, saTokenFile string) LoginType {
+	switch {
+	case saTokenFile != "":
+		return LoginServiceAccountTokenFile
+	case apiTokenFile != "":
+		return LoginApiTokenFile
+	case apiToken != "":
+		return LoginApiToken
+	case token != "" && len(token) > 32:
+		return LoginToken
+	case token != "":
+		return LoginLegacyToken
+	}
+	return LoginUserPassword
 }
 
 // StringMap type is used to simplify reading resource definitions
@@ -196,6 +253,17 @@ func (c *Config) Client() (*VCDClient, error) {
 	err = ProviderAuthenticate(tmClient.VCDClient, c.User, c.Password, c.Token, c.SysOrg, c.ApiToken, c.ApiTokenFile, c.ServiceAccountTokenFile)
 	if err != nil {
 		return nil, fmt.Errorf("something went wrong during authentication: %s", err)
+	}
+	tmClient.LoginType = loginTypeOf(c.Token, c.ApiToken, c.ApiTokenFile, c.ServiceAccountTokenFile)
+	if tmClient.LoginType != LoginToken && tmClient.LoginType != LoginLegacyToken {
+		user, password, sysOrg := c.User, c.Password, c.SysOrg
+		apiToken, apiTokenFile, saTokenFile := c.ApiToken, c.ApiTokenFile, c.ServiceAccountTokenFile
+		tmClient.reauthenticate = func() error {
+			if err := ProviderAuthenticate(tmClient.VCDClient, user, password, "", sysOrg, apiToken, apiTokenFile, saTokenFile); err != nil {
+				return fmt.Errorf("something went wrong during re-authentication: %s", err)
+			}
+			return nil
+		}
 	}
 
 	cachedVCDClients.Lock()

@@ -75,6 +75,10 @@ security: fmtcheck
 testunit: fmtcheck
 	@sh -c "'$(CURDIR)/scripts/runtest.sh' unit"
 
+# runs the fake-backed tests against the in-process Fake VCFA, with Terraform and with OpenTofu
+testmock: fmtcheck
+	@sh -c "'$(CURDIR)/scripts/testmock.sh'"
+
 # Runs the basic execution test
 test: testunit tagverify
 	@sh -c "'$(CURDIR)/scripts/runtest.sh' short"
@@ -171,5 +175,5 @@ test-compile:
 tagverify:
 	@scripts/test-tags.sh
 
-.PHONY: build test test-binaries testacc-race-seq testacc vet static fmt fmtcheck tidy-check test-compile
+.PHONY: build test testmock test-binaries testacc-race-seq testacc vet static fmt fmtcheck tidy-check test-compile
 

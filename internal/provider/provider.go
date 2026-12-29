@@ -10,6 +10,7 @@ import (
 
 	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
 	"github.com/hashicorp/terraform-plugin-framework/datasource"
+	"github.com/hashicorp/terraform-plugin-framework/ephemeral"
 	"github.com/hashicorp/terraform-plugin-framework/provider"
 	"github.com/hashicorp/terraform-plugin-framework/provider/schema"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
@@ -31,7 +32,8 @@ import (
 
 // Ensure the implementation satisfies the expected interfaces
 var (
-	_ provider.Provider = &VcfaFrameworkProvider{}
+	_ provider.Provider                       = &VcfaFrameworkProvider{}
+	_ provider.ProviderWithEphemeralResources = &VcfaFrameworkProvider{}
 )
 
 type VcfaFrameworkProvider struct {
@@ -144,6 +146,7 @@ func (p *VcfaFrameworkProvider) Configure(_ context.Context, req provider.Config
 	// Re-use the SDKv2 configuration until all datasources and resources have been migrated to the framework provider
 	resp.ResourceData = p.SDKv2Meta
 	resp.DataSourceData = p.SDKv2Meta
+	resp.EphemeralResourceData = p.SDKv2Meta
 }
 
 // Resources returns the list of framework-based resources.
@@ -177,4 +180,9 @@ func (p *VcfaFrameworkProvider) DataSources(_ context.Context) []func() datasour
 		vpc.NewVcfaVpcDataSource,                                           // 1.3
 		vpcconnectivityprofile.NewVcfaVpcConnectivityProfileDataSource,     // 1.3
 	}
+}
+
+// EphemeralResources returns the list of framework-based ephemeral resources.
+func (p *VcfaFrameworkProvider) EphemeralResources(_ context.Context) []func() ephemeral.EphemeralResource {
+	return []func() ephemeral.EphemeralResource{}
 }
