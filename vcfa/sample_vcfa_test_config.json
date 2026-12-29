@@ -36,6 +36,14 @@
     "storagePolicy": "vSAN Default Storage Policy",
     "supervisorZone": "vcfa-gen-wl-vc08-cl1-zone1"
 },
+"vm": {
+    "//": "existing Supervisor Namespace used by the Virtual machine, Secret and Namespace subnets acceptance tests (tag vm)",
+    "project": "my-project",
+    "namespace": "my-supervisor-namespace",
+    "vmClass": "best-effort-small",
+    "imageDisplayName": "ubuntu-24.04",
+    "storageClass": "vsan-default-storage-policy"
+},
 "vks": {
     "//": "configuration used by VKS acceptance tests",
     "clusterClassName": "tanzukubernetescluster",

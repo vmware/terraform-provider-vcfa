@@ -17,6 +17,8 @@ const (
 	BehaviourVMClusterImagesForbidden = "vm.cluster-images-forbidden"
 	BehaviourNSXSeedSubnets           = "nsx.seed-subnets"
 	BehaviourSecretTenantWrite        = "secret.tenant-write"
+	BehaviourVMTenantListClusterImgs  = "vm.tenant-list-cluster-images"
+	BehaviourNSXTenantListSubnets     = "nsx.tenant-list-subnets"
 )
 
 const (
@@ -82,6 +84,18 @@ func init() {
 		Description: "Every Supervisor namespace has Subnet and SubnetSet objects, one of them shared.",
 		Evidence:    Reported,
 		Source:      nsxOperatorSource + "; the shared object's name is proposed, lab check 5",
+	})
+	register(Behaviour{
+		ID:          BehaviourVMTenantListClusterImgs,
+		Description: "A Tenant may list cluster-wide VM images (ClusterVirtualMachineImage) at its Supervisor namespace endpoint.",
+		Evidence:    Proposed,
+		Source:      "lab check 20",
+	})
+	register(Behaviour{
+		ID:          BehaviourNSXTenantListSubnets,
+		Description: "A Tenant may list Subnet and SubnetSet objects in its Supervisor namespace.",
+		Evidence:    Proposed,
+		Source:      "lab check 24",
 	})
 	register(Behaviour{
 		ID:          BehaviourSecretTenantWrite,

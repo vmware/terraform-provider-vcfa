@@ -1,4 +1,4 @@
-//go:build org || tm || vks || ALL || functional
+//go:build org || tm || vks || vm || ALL || functional
 
 // © Broadcom. All Rights Reserved.
 // The term "Broadcom" refers to Broadcom Inc. and/or its subsidiaries.

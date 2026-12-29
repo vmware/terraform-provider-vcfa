@@ -71,13 +71,25 @@ func init() {
 		}
 		for _, gvr := range nsxSeedKinds {
 			s.AddController(Controller{Behaviour: BehaviourNSXSeedSubnets, Resource: gvr, Intercept: markUsed(BehaviourNSXSeedSubnets)})
+			s.AddController(Controller{Behaviour: BehaviourNSXTenantListSubnets, Resource: gvr, Intercept: markUsedOnList(BehaviourNSXTenantListSubnets)})
 		}
+		s.AddController(Controller{Behaviour: BehaviourVMTenantListClusterImgs, Resource: ClusterVirtualMachineImagesGVR, Intercept: markUsedOnList(BehaviourVMTenantListClusterImgs)})
 	})
 }
 
 type errString string
 
 func (e errString) Error() string { return string(e) }
+
+// markUsedOnList marks the behaviour as relied on when a list of the kind is let through.
+func markUsedOnList(id string) func(s *Server, req Request) *apierrors.StatusError {
+	return func(s *Server, req Request) *apierrors.StatusError {
+		if req.Verb == VerbList && (id != BehaviourVMTenantListClusterImgs || !s.isEnabled(BehaviourVMClusterImagesForbidden)) {
+			s.use(id)
+		}
+		return nil
+	}
+}
 
 func markUsed(id string) func(s *Server, req Request) *apierrors.StatusError {
 	return func(s *Server, _ Request) *apierrors.StatusError {

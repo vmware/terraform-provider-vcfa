@@ -72,6 +72,15 @@ type TestConfig struct {
 		ControlPlaneReplicas  string `json:"controlPlaneReplicas"`
 		WorkerReplicas        string `json:"workerReplicas"`
 	} `json:"vks"`
+	// Vm is the existing Supervisor Namespace and VM Service content the Virtual machine, Secret
+	// and Namespace subnets acceptance tests use. They run as a Tenant.
+	Vm struct {
+		Project          string `json:"project"`
+		Namespace        string `json:"namespace"`
+		VmClass          string `json:"vmClass"`
+		ImageDisplayName string `json:"imageDisplayName"`
+		StorageClass     string `json:"storageClass"`
+	} `json:"vm"`
 	Tm struct {
 		Org             string   `json:"org"`
 		CreateRegion    bool     `json:"createRegion"`
