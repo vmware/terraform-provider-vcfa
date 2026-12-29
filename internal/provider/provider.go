@@ -24,6 +24,7 @@ import (
 	"github.com/vmware/terraform-provider-vcfa/internal/provider/secret"
 	"github.com/vmware/terraform-provider-vcfa/internal/provider/supervisornamespaceclass"
 	"github.com/vmware/terraform-provider-vcfa/internal/provider/transitgateway"
+	"github.com/vmware/terraform-provider-vcfa/internal/provider/virtualmachine"
 	"github.com/vmware/terraform-provider-vcfa/internal/provider/virtualmachineclass"
 	"github.com/vmware/terraform-provider-vcfa/internal/provider/virtualmachineimage"
 	"github.com/vmware/terraform-provider-vcfa/internal/provider/vkscluster"
@@ -162,6 +163,7 @@ func (p *VcfaFrameworkProvider) Resources(_ context.Context) []func() resource.R
 		orgexternaluser.NewVcfaOrgExternalUserResource,                   // 1.3
 		project.NewVcfaProjectResource,                                   // 1.3
 		secret.NewVcfaSecretResource,                                     // 1.3
+		virtualmachine.NewVcfaVirtualMachineResource,                     // 1.3
 		supervisornamespaceclass.NewVcfaSupervisorNamespaceClassResource, // 1.3
 		transitgateway.NewVcfaTransitGatewayResource,                     // 1.3
 		vpc.NewVcfaVpcResource,                                           // 1.3
@@ -187,6 +189,7 @@ func (p *VcfaFrameworkProvider) DataSources(_ context.Context) []func() datasour
 		virtualmachineclass.NewVcfaVirtualMachineClassDataSource,           // 1.3
 		virtualmachineimage.NewVcfaVirtualMachineImageDataSource,           // 1.3
 		namespacesubnets.NewVcfaNamespaceSubnetsDataSource,                 // 1.3
+		virtualmachine.NewVcfaVirtualMachineDataSource,                     // 1.3
 	}
 }
 

@@ -228,3 +228,12 @@ func writeXML(w http.ResponseWriter, code int, v any) {
 		panic(fmt.Sprintf("fakevcfa: encoding XML response: %s", err))
 	}
 }
+
+// AcceptTokensAgain undoes RejectEveryToken and ExpireTokensAfter, so that tokens issued by later
+// logins work again, for example for the destroy at the end of a test.
+func (s *Server) AcceptTokensAgain() {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.auth.rejectAll = false
+	s.auth.expireAfter = 0
+}

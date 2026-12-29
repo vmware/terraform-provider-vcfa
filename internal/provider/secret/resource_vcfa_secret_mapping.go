@@ -9,23 +9,17 @@ import (
 	"encoding/json"
 	"fmt"
 	"sort"
-	"strings"
 	"unicode/utf8"
+
+	"github.com/vmware/terraform-provider-vcfa/internal/provider/common"
 )
 
-// secretID joins the placement of a Secret into its ID with the import separator.
 func secretID(project, namespace, name, separator string) string {
-	return strings.Join([]string{project, namespace, name}, separator)
+	return common.SupervisorNamespaceObjectID(project, namespace, name, separator)
 }
 
-// parseSecretID splits an ID of the form project<sep>namespace<sep>name. The name may contain
-// the separator (Secret names may contain '.'), so the split stops after the namespace.
 func parseSecretID(id, separator string) (project, namespace, name string, err error) {
-	parts := strings.SplitN(id, separator, 3)
-	if len(parts) != 3 || parts[0] == "" || parts[1] == "" || parts[2] == "" {
-		return "", "", "", fmt.Errorf("expected an ID of the form project%snamespace%sname, got %q", separator, separator, id)
-	}
-	return parts[0], parts[1], parts[2], nil
+	return common.ParseSupervisorNamespaceObjectID(id, separator)
 }
 
 // buildDataPatch returns the JSON merge patch that replaces the whole data of a Secret: every key
