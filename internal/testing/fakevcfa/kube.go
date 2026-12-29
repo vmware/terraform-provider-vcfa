@@ -11,6 +11,7 @@ import (
 	"io"
 	"net/http"
 	"reflect"
+	"strconv"
 	"strings"
 	"time"
 
@@ -435,6 +436,10 @@ func writeStatus(w http.ResponseWriter, statusErr *apierrors.StatusError) {
 	status.APIVersion = "v1"
 	if status.Status == "" {
 		status.Status = metav1.StatusFailure
+	}
+	// The Kubernetes API server sends Retry-After with a 429; client-go retries only when it is set.
+	if status.Details != nil && status.Details.RetryAfterSeconds > 0 {
+		w.Header().Set("Retry-After", strconv.Itoa(int(status.Details.RetryAfterSeconds)))
 	}
 	writeJSON(w, int(status.Code), status)
 }

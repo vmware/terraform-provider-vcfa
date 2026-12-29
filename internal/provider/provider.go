@@ -20,6 +20,7 @@ import (
 	"github.com/vmware/terraform-provider-vcfa/internal/provider/orgexternalgroup"
 	"github.com/vmware/terraform-provider-vcfa/internal/provider/orgexternaluser"
 	"github.com/vmware/terraform-provider-vcfa/internal/provider/project"
+	"github.com/vmware/terraform-provider-vcfa/internal/provider/secret"
 	"github.com/vmware/terraform-provider-vcfa/internal/provider/supervisornamespaceclass"
 	"github.com/vmware/terraform-provider-vcfa/internal/provider/transitgateway"
 	"github.com/vmware/terraform-provider-vcfa/internal/provider/vkscluster"
@@ -157,6 +158,7 @@ func (p *VcfaFrameworkProvider) Resources(_ context.Context) []func() resource.R
 		orgexternalgroup.NewVcfaOrgExternalGroupResource,                 // 1.3
 		orgexternaluser.NewVcfaOrgExternalUserResource,                   // 1.3
 		project.NewVcfaProjectResource,                                   // 1.3
+		secret.NewVcfaSecretResource,                                     // 1.3
 		supervisornamespaceclass.NewVcfaSupervisorNamespaceClassResource, // 1.3
 		transitgateway.NewVcfaTransitGatewayResource,                     // 1.3
 		vpc.NewVcfaVpcResource,                                           // 1.3
@@ -184,5 +186,7 @@ func (p *VcfaFrameworkProvider) DataSources(_ context.Context) []func() datasour
 
 // EphemeralResources returns the list of framework-based ephemeral resources.
 func (p *VcfaFrameworkProvider) EphemeralResources(_ context.Context) []func() ephemeral.EphemeralResource {
-	return []func() ephemeral.EphemeralResource{}
+	return []func() ephemeral.EphemeralResource{
+		secret.NewVcfaSecretEphemeralResource, // 1.3
+	}
 }

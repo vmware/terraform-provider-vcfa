@@ -171,6 +171,7 @@ func (s *Server) serveTokenExchange(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	org := strings.TrimSuffix(strings.TrimPrefix(r.URL.Path, "/oauth/tenant/"), "/token")
+	r.Body = http.MaxBytesReader(w, r.Body, 1<<20)
 	if err := r.ParseForm(); err != nil {
 		http.Error(w, err.Error(), http.StatusBadRequest)
 		return
