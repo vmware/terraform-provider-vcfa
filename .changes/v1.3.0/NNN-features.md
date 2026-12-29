@@ -1,7 +1,0 @@
-- **New Resource:** `vcfa_virtual_machine` to manage a Virtual Machine in a Supervisor Namespace [GH-NNN]
-- **New Resource:** `vcfa_secret` to manage a Secret with write-only data in a Supervisor Namespace [GH-NNN]
-- **New Ephemeral Resource:** `vcfa_secret` to read a Secret in a Supervisor Namespace [GH-NNN]
-- **New Data Source:** `vcfa_virtual_machine` to read a Virtual Machine [GH-NNN]
-- **New Data Source:** `vcfa_virtual_machine_class` to read a VM Class [GH-NNN]
-- **New Data Source:** `vcfa_virtual_machine_image` to find a VM Image by display name [GH-NNN]
-- **New Data Source:** `vcfa_namespace_subnets` to list the subnets of a Supervisor Namespace [GH-NNN]
