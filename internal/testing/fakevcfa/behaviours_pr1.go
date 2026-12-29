@@ -66,9 +66,9 @@ func init() {
 	})
 	register(Behaviour{
 		ID:          BehaviourVMSeedClassesImages,
-		Description: "VM classes, namespace images and cluster-wide images are seeded from documented examples.",
+		Description: "VM classes, namespace images and cluster-wide images are seeded: names from the documented procedure, shapes reported, sizes and display names illustrative.",
 		Evidence:    Documented,
-		Source:      vcfaDeployVMDoc,
+		Source:      "names: " + vcfaDeployVMDoc + "; shapes: " + vmOperatorSource,
 	})
 	register(Behaviour{
 		ID:          BehaviourVMClusterImagesForbidden,

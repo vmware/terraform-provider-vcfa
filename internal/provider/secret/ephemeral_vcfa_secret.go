@@ -15,6 +15,7 @@ import (
 
 	"github.com/vmware/terraform-provider-vcfa/internal/provider/common"
 	"github.com/vmware/terraform-provider-vcfa/internal/provider/helpers"
+	"github.com/vmware/terraform-provider-vcfa/internal/provider/kubernetes"
 	"github.com/vmware/terraform-provider-vcfa/vcfa"
 )
 
@@ -90,7 +91,7 @@ func (e *vcfaSecretEphemeralResource) Open(ctx context.Context, req ephemeral.Op
 	name := model.Name.ValueString()
 	summary := fmt.Sprintf("error reading %s %s", labelSecret, name)
 
-	k8sClient, err := newClient(e.tmClient, project, namespace)
+	k8sClient, err := kubernetes.NewCheckedClient(e.tmClient, project, namespace)
 	if err != nil {
 		resp.Diagnostics.AddError(summary, err.Error())
 		return

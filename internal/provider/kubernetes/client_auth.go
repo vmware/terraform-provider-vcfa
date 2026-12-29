@@ -65,3 +65,16 @@ func (k *Client) RunReauthenticating(step func() error) error {
 	}
 	return err
 }
+
+// NewCheckedClient checks with CheckKubernetesLogin that the login can be used with the Kubernetes
+// API, then returns a client for the Supervisor Namespace of the Project.
+func NewCheckedClient(tmClient *vcfa.VCDClient, project, namespace string) (*Client, error) {
+	if err := CheckKubernetesLogin(tmClient); err != nil {
+		return nil, err
+	}
+	k8sClient, err := NewClient(tmClient, project, namespace)
+	if err != nil {
+		return nil, fmt.Errorf("error creating Kubernetes client for VCF context %s/%s: %w", project, namespace, err)
+	}
+	return k8sClient, nil
+}

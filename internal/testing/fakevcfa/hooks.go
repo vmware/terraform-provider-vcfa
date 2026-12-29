@@ -98,6 +98,9 @@ type Controller struct {
 	Resource schema.GroupVersionResource
 	// NotServed, if set, reports that the request's resource is not served at all.
 	NotServed func(s *Server, req Request) bool
+	// Intercept, if set, runs on every request for the resource before it is handled, reads
+	// included. It may answer the request with an error, or return nil to let it through.
+	Intercept func(s *Server, req Request) *apierrors.StatusError
 	// Admit, if set, may reject a create (old nil), an update or patch, or a delete (new nil).
 	Admit func(s *Server, req Request, old, new *unstructured.Unstructured) *apierrors.StatusError
 	// AfterWrite, if set, runs after a successful write and may change the stored object in place.
@@ -142,6 +145,19 @@ func (s *Server) notServed(req Request) bool {
 		}
 	}
 	return false
+}
+
+func (s *Server) intercept(req Request) *apierrors.StatusError {
+	for _, c := range s.controllersFor(req.Resource) {
+		if c.Intercept == nil {
+			continue
+		}
+		if err := c.Intercept(s, req); err != nil {
+			s.use(c.Behaviour)
+			return err
+		}
+	}
+	return nil
 }
 
 func (s *Server) admit(req Request, old, new *unstructured.Unstructured) *apierrors.StatusError {

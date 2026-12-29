@@ -74,9 +74,12 @@ func (s *Server) SeedProject(name string) *unstructured.Unstructured {
 
 // SeedSupervisorNamespace seeds a Supervisor namespace in a Project's namespace, with a Ready=True
 // condition and status.namespaceEndpointURL pointing at this Server under its random path prefix.
+// It also seeds the VM classes, VM images and Namespace subnets every Supervisor namespace has
+// (vm.seed-classes-images, nsx.seed-subnets).
 // The shape is go-vcloud-director's ccitypes.SupervisorNamespace (reported). That
 // namespaceEndpointURL is the Supervisor namespace's Kubernetes API URL is documented.
 func (s *Server) SeedSupervisorNamespace(project, name string) *unstructured.Unstructured {
+	defer s.seedSupervisorNamespaceContents(name)
 	return s.Seed(SupervisorNamespacesGVR, &unstructured.Unstructured{Object: map[string]any{
 		"apiVersion": SupervisorNamespacesGVR.GroupVersion().String(),
 		"kind":       "SupervisorNamespace",

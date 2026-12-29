@@ -171,6 +171,13 @@ func (s *Server) use(id string) {
 	markRelied(id)
 }
 
+// isEnabled reports whether an opt-in behaviour was switched on with Enable.
+func (s *Server) isEnabled(id string) bool {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.enabled[id]
+}
+
 // Enable switches on an opt-in behaviour from the registry, such as BehaviourVMClassImmutable.
 func (s *Server) Enable(id string) {
 	b, ok := registry[id]

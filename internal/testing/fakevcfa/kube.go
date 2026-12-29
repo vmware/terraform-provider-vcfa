@@ -138,9 +138,10 @@ func (s *Server) serveKubernetes(w http.ResponseWriter, r *http.Request, ep endp
 	}
 
 	if statusErr := s.hooks.injected(s, req); statusErr != nil {
-		if statusErr.ErrStatus.Code == http.StatusTooManyRequests {
-			w.Header().Set("Retry-After", "1")
-		}
+		writeStatus(w, statusErr)
+		return
+	}
+	if statusErr := s.intercept(req); statusErr != nil {
 		writeStatus(w, statusErr)
 		return
 	}

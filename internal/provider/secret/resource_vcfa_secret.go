@@ -62,19 +62,6 @@ func (r *vcfaSecretResource) Configure(_ context.Context, req resource.Configure
 	r.tmClient = tmClient
 }
 
-// newClient returns a client for the Supervisor Namespace, after checking that the login can be
-// used with the Kubernetes API.
-func newClient(tmClient *vcfa.VCDClient, project, namespace string) (*kubernetes.Client, error) {
-	if err := kubernetes.CheckKubernetesLogin(tmClient); err != nil {
-		return nil, err
-	}
-	k8sClient, err := kubernetes.NewClient(tmClient, project, namespace)
-	if err != nil {
-		return nil, fmt.Errorf("error creating Kubernetes client for VCF context %s/%s: %w", project, namespace, err)
-	}
-	return k8sClient, nil
-}
-
 // configData reads data_wo from the configuration: write-only values are never in the plan.
 func configData(ctx context.Context, config vcfaSecretResourceModel, diags *diag.Diagnostics) map[string]string {
 	data := map[string]string{}
@@ -107,7 +94,7 @@ func (r *vcfaSecretResource) Create(ctx context.Context, req resource.CreateRequ
 		return
 	}
 
-	k8sClient, err := newClient(r.tmClient, project, namespace)
+	k8sClient, err := kubernetes.NewCheckedClient(r.tmClient, project, namespace)
 	if err != nil {
 		resp.Diagnostics.AddError(summary, err.Error())
 		return
@@ -151,7 +138,7 @@ func (r *vcfaSecretResource) Read(ctx context.Context, req resource.ReadRequest,
 	name := state.Name.ValueString()
 	summary := fmt.Sprintf("error reading %s %s", labelSecret, name)
 
-	k8sClient, err := newClient(r.tmClient, project, namespace)
+	k8sClient, err := kubernetes.NewCheckedClient(r.tmClient, project, namespace)
 	if err != nil {
 		resp.Diagnostics.AddError(summary, err.Error())
 		return
@@ -206,7 +193,7 @@ func (r *vcfaSecretResource) Update(ctx context.Context, req resource.UpdateRequ
 			return
 		}
 
-		k8sClient, err := newClient(r.tmClient, project, namespace)
+		k8sClient, err := kubernetes.NewCheckedClient(r.tmClient, project, namespace)
 		if err != nil {
 			resp.Diagnostics.AddError(summary, err.Error())
 			return
@@ -253,7 +240,7 @@ func (r *vcfaSecretResource) Delete(ctx context.Context, req resource.DeleteRequ
 	name := state.Name.ValueString()
 	summary := fmt.Sprintf("error deleting %s %s", labelSecret, name)
 
-	k8sClient, err := newClient(r.tmClient, project, namespace)
+	k8sClient, err := kubernetes.NewCheckedClient(r.tmClient, project, namespace)
 	if err != nil {
 		resp.Diagnostics.AddError(summary, err.Error())
 		return

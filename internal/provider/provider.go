@@ -17,12 +17,15 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 
 	"github.com/vmware/terraform-provider-vcfa/internal/provider/ipblock"
+	"github.com/vmware/terraform-provider-vcfa/internal/provider/namespacesubnets"
 	"github.com/vmware/terraform-provider-vcfa/internal/provider/orgexternalgroup"
 	"github.com/vmware/terraform-provider-vcfa/internal/provider/orgexternaluser"
 	"github.com/vmware/terraform-provider-vcfa/internal/provider/project"
 	"github.com/vmware/terraform-provider-vcfa/internal/provider/secret"
 	"github.com/vmware/terraform-provider-vcfa/internal/provider/supervisornamespaceclass"
 	"github.com/vmware/terraform-provider-vcfa/internal/provider/transitgateway"
+	"github.com/vmware/terraform-provider-vcfa/internal/provider/virtualmachineclass"
+	"github.com/vmware/terraform-provider-vcfa/internal/provider/virtualmachineimage"
 	"github.com/vmware/terraform-provider-vcfa/internal/provider/vkscluster"
 	"github.com/vmware/terraform-provider-vcfa/internal/provider/vksclusterclass"
 	"github.com/vmware/terraform-provider-vcfa/internal/provider/vksclusterkubeconfig"
@@ -181,6 +184,9 @@ func (p *VcfaFrameworkProvider) DataSources(_ context.Context) []func() datasour
 		transitgateway.NewVcfaTransitGatewayDataSource,                     // 1.3
 		vpc.NewVcfaVpcDataSource,                                           // 1.3
 		vpcconnectivityprofile.NewVcfaVpcConnectivityProfileDataSource,     // 1.3
+		virtualmachineclass.NewVcfaVirtualMachineClassDataSource,           // 1.3
+		virtualmachineimage.NewVcfaVirtualMachineImageDataSource,           // 1.3
+		namespacesubnets.NewVcfaNamespaceSubnetsDataSource,                 // 1.3
 	}
 }
 
