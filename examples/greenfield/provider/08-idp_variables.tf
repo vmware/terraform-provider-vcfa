@@ -28,3 +28,15 @@ variable "ldap_searchbase" {
   type        = string
   description = "Base distinguished name for the LDAP"
 }
+
+variable "ldap_external_username" {
+  type        = string
+  description = "Name of an existing LDAP user to import into the Organization"
+  default     = ""
+}
+
+variable "ldap_external_group" {
+  type        = string
+  description = "Name of an existing LDAP group to import into the Organization"
+  default     = ""
+}

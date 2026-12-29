@@ -13,3 +13,9 @@ resource "vcfa_content_library" "tenant-example" {
   description       = "Created by Terraform VCFA Provider"
   storage_class_ids = [data.vcfa_storage_class.example.id]
 }
+
+# https://registry.terraform.io/providers/vmware/vcfa/latest/docs/data-sources/content_library
+data "vcfa_content_library" "tenant-example" {
+  org_id = data.vcfa_org.example.id
+  name   = vcfa_content_library.tenant-example.name
+}

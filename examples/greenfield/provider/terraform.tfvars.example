@@ -53,6 +53,9 @@ tier0_gateway_name = "CHANGE-ME"
 # An existing Edge Cluster from NSX Manager
 nsx_edge_cluster_name = "CHANGE-ME"
 
+# An existing Virtual Network Appliance Cluster (optional, leave empty to skip)
+vna_cluster_name = ""
+
 # ---------------------------------------------------
 # Variables from: 08-idp.tf
 # ---------------------------------------------------
@@ -64,3 +67,7 @@ ldap_ssl        = true
 ldap_username   = "CHANGE-ME"
 ldap_password   = "CHANGE-ME"
 ldap_searchbase = "OU=example,DC=sqa,DC=example,DC=my-company,DC=com"
+
+# Existing LDAP user and group to import into the Organization
+ldap_external_username = "CHANGE-ME"
+ldap_external_group    = "CHANGE-ME"

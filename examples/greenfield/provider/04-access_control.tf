@@ -44,3 +44,18 @@ resource "vcfa_global_role" "new-global-role" {
     vcfa_org.example.id
   ]
 }
+
+# https://registry.terraform.io/providers/vmware/vcfa/latest/docs/data-sources/right
+data "vcfa_right" "example" {
+  name = "Content Library: View"
+}
+
+# https://registry.terraform.io/providers/vmware/vcfa/latest/docs/data-sources/rights_bundle
+data "vcfa_rights_bundle" "example" {
+  name = vcfa_rights_bundle.example.name
+}
+
+# https://registry.terraform.io/providers/vmware/vcfa/latest/docs/data-sources/global_role
+data "vcfa_global_role" "example" {
+  name = vcfa_global_role.new-global-role.name
+}

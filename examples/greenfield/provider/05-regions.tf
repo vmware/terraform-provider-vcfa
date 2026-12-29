@@ -20,3 +20,8 @@ resource "vcfa_region" "example" {
   supervisor_ids       = [data.vcfa_supervisor.example.id]
   storage_policy_names = var.vcenter_storage_policy_names[*]
 }
+
+# https://registry.terraform.io/providers/vmware/vcfa/latest/docs/data-sources/region
+data "vcfa_region" "example" {
+  name = vcfa_region.example.name
+}
