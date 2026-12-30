@@ -1,1 +1,0 @@
-- **New Data Source:** `vcfa_postgres_policy` to read the effective Data Services Manager policy for PostgreSQL clusters in a Supervisor Namespace [GH-NNN]
