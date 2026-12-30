@@ -86,6 +86,9 @@ func resourceVcfaRightsBundleCreate(ctx context.Context, d *schema.ResourceData,
 	if err != nil {
 		return diag.Errorf("[%s create] error creating role %s: %s", labelVcfaRightsBundle, rightsBundleName, err)
 	}
+	// Set the ID right after creation, so that a failure in the next steps leaves a tainted resource
+	// in the state (replaced on the next apply) instead of an orphan that clashes by name
+	d.SetId(rightsBundle.RightsBundle.Id)
 	if len(inputRights) > 0 {
 		err = rightsBundle.AddRights(inputRights)
 		if err != nil {
@@ -109,7 +112,6 @@ func resourceVcfaRightsBundleCreate(ctx context.Context, d *schema.ResourceData,
 			return diag.Errorf("[%s create] error publishing to %s - %s %s: %s", labelVcfaRightsBundle, labelVcfaOrg, labelVcfaRightsBundle, rightsBundleName, err)
 		}
 	}
-	d.SetId(rightsBundle.RightsBundle.Id)
 	return genericVcfaRightsBundleRead(ctx, d, meta, "resource", "create")
 }
 

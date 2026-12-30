@@ -118,7 +118,7 @@ func (r *vcfaSupervisorNamespaceClassResource) Schema(_ context.Context, _ resou
 				Attributes: map[string]schema.Attribute{
 					"cpu_limit": schema.StringAttribute{
 						Required:    true,
-						Description: "CPU limit per zone, e.g. `10` or `5000m`",
+						Description: "CPU limit per zone, e.g. `5000M` or `10G`, in MHz or GHz. A number without unit is in MHz",
 						Validators: []validator.String{
 							stringvalidator.RegexMatches(reCPUQuantity, "must match the pattern "+reCPUQuantity.String()),
 						},
@@ -132,7 +132,7 @@ func (r *vcfaSupervisorNamespaceClassResource) Schema(_ context.Context, _ resou
 					},
 					"cpu_reservation": schema.StringAttribute{
 						Required:    true,
-						Description: "CPU reservation per zone, e.g. `4` or `2000m`",
+						Description: "CPU reservation per zone, e.g. `2000M` or `4G`, in MHz or GHz. A number without unit is in MHz",
 						Validators: []validator.String{
 							stringvalidator.RegexMatches(reCPUQuantity, "must match the pattern "+reCPUQuantity.String()),
 						},
@@ -162,7 +162,7 @@ func (r *vcfaSupervisorNamespaceClassResource) Schema(_ context.Context, _ resou
 						},
 						"cpu_limit": schema.StringAttribute{
 							Required:    true,
-							Description: "CPU limit of the zone, e.g. `10` or `5000m`",
+							Description: "CPU limit of the zone, e.g. `5000M` or `10G`, in MHz or GHz. A number without unit is in MHz",
 							Validators: []validator.String{
 								stringvalidator.RegexMatches(reCPUQuantity, "must match the pattern "+reCPUQuantity.String()),
 							},
@@ -176,7 +176,7 @@ func (r *vcfaSupervisorNamespaceClassResource) Schema(_ context.Context, _ resou
 						},
 						"cpu_reservation": schema.StringAttribute{
 							Required:    true,
-							Description: "CPU reservation of the zone, e.g. `4` or `2000m`",
+							Description: "CPU reservation of the zone, e.g. `2000M` or `4G`, in MHz or GHz. A number without unit is in MHz",
 							Validators: []validator.String{
 								stringvalidator.RegexMatches(reCPUQuantity, "must match the pattern "+reCPUQuantity.String()),
 							},

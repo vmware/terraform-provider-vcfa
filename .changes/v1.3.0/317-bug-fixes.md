@@ -1,0 +1,3 @@
+- Fix `vcfa_global_role` and `vcfa_rights_bundle` leaving an orphan object that blocks later applies when adding rights or publishing to Organizations fails on creation. The resource is now saved as tainted and replaced on the next apply [GH-317]
+- Fix `vcfa_global_role` failing on creation with `Id urn:vcloud:globalRole:... is not a valid URN` on some VCFA servers when `org_ids` is set, by publishing with the replace endpoint [GH-317]
+- Fix the `vcfa_supervisor_namespace_class` documentation, which showed CPU quantities with the wrong format and units. They are `<number><unit>`, with `M` (MHz) or `G` (GHz) [GH-317]

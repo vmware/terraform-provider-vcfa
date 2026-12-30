@@ -87,6 +87,9 @@ func resourceVcfaGlobalRoleCreate(ctx context.Context, d *schema.ResourceData, m
 	if err != nil {
 		return diag.Errorf("[%s create] error creating %s '%s': %s", labelVcfaGlobalRole, labelVcfaGlobalRole, globalRoleName, err)
 	}
+	// Set the ID right after creation, so that a failure in the next steps leaves a tainted resource
+	// in the state (replaced on the next apply) instead of an orphan that clashes by name
+	d.SetId(globalRole.GlobalRole.Id)
 	if len(inputRights) > 0 {
 		err = globalRole.AddRights(inputRights)
 		if err != nil {
@@ -105,12 +108,13 @@ func resourceVcfaGlobalRoleCreate(ctx context.Context, d *schema.ResourceData, m
 		}
 	}
 	if len(inputTenants) > 0 {
-		err = globalRole.PublishTenants(inputTenants)
+		// The "publish" (add) endpoint of Global Roles is rejected by VCFA with "is not a valid URN", so use the
+		// "replace" one, which is equivalent on a newly created Global Role and is the one used on update
+		err = globalRole.ReplacePublishedTenants(inputTenants)
 		if err != nil {
 			return diag.Errorf("[%s create] error publishing to %ss - %s '%s': %s", labelVcfaGlobalRole, labelVcfaOrg, labelVcfaGlobalRole, globalRoleName, err)
 		}
 	}
-	d.SetId(globalRole.GlobalRole.Id)
 	return genericGlobalRoleRead(ctx, d, meta, "resource", "create")
 }
 
